@@ -599,7 +599,7 @@ function evChips(list){const w=mk("div","evs");list.forEach(e=>w.append(mk("span
 /* ---------- ay notu + kalem ---------- */
 const aylar={},ayPending=new Set(),ayTimers={};let aySave=null;
 const ayKey=d=>"ay-"+d.getFullYear()+"-"+pad(d.getMonth()+1);
-const normAy=o=>({not:typeof (o&&o.not)==="string"?o.not:"",cizgi:Array.isArray(o&&o.cizgi)?o.cizgi.filter(c=>c&&Array.isArray(c.p)):[]});
+const normAy=o=>({not:typeof (o&&o.not)==="string"?o.not:"",cizgi:Array.isArray(o&&o.cizgi)?o.cizgi.filter(c=>c&&(Array.isArray(c.d)&&Array.isArray(c.a)||Array.isArray(c.p))):[]});
 const getAy=id=>aylar[id]||{not:"",cizgi:[]};
 function ayMutate(id,fn,delay){const d=JSON.parse(JSON.stringify(getAy(id)));fn(d);aylar[id]=d;ayPending.add(id);clearTimeout(ayTimers[id]);ayTimers[id]=setTimeout(()=>ayFlush(id),delay==null?500:delay)}
 async function ayFlush(id){
@@ -616,30 +616,46 @@ function gridBox(){const s=sheetEl().getBoundingClientRect(),g=$("grid").getBoun
 function resizeInk(){if(cv.hidden)return;const s=sheetEl(),dpr=window.devicePixelRatio||1,w=s.offsetWidth,h=s.offsetHeight;
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+"px";cv.style.height=h+"px"}drawInk()}
 function penCss(c){const cs=getComputedStyle(document.documentElement);return c==="siyah"?cs.getPropertyValue("--ink").trim():cs.getPropertyValue("--pen-"+c).trim()||"#1d4ed8"}
-function drawStroke(ctx,st,gb){const p=st.p;if(p.length<2)return;ctx.strokeStyle=penCss(st.r);ctx.lineWidth=(st.w||1.8)*gb.w/800;
-  const X=i=>gb.x+p[i]*gb.w,Y=i=>gb.y+p[i+1]*gb.h;ctx.beginPath();ctx.moveTo(X(0),Y(0));
-  if(p.length===2){ctx.lineTo(X(0)+.1,Y(0)+.1)}
-  for(let i=2;i<p.length-2;i+=2){const mx=(X(i)+X(i+2))/2,my=(Y(i)+Y(i+2))/2;ctx.quadraticCurveTo(X(i),Y(i),mx,my)}
-  if(p.length>2)ctx.lineTo(X(p.length-2),Y(p.length-2));ctx.stroke()}
+// Çizgiler ızgaraya bağlı bir çapa noktası (a: ızgara oranı) ve ızgara GENİŞLİĞİ biriminde ofsetlerle (d) saklanır:
+// yer günlere göre kayar, şekil her yönde aynı oranda büyür/küçülür, basıklaşmaz.
+function strokePts(st,gb){const out=[];
+  if(st.a&&st.d){const ox=gb.x+st.a[0]*gb.w,oy=gb.y+st.a[1]*gb.h;for(let i=0;i<st.d.length;i+=2)out.push(ox+st.d[i]*gb.w,oy+st.d[i+1]*gb.w)}
+  else if(st.p){for(let i=0;i<st.p.length;i+=2)out.push(gb.x+st.p[i]*gb.w,gb.y+st.p[i+1]*gb.h)}
+  return out}
+function drawStroke(ctx,st,gb){const q=strokePts(st,gb);if(!q.length)return;ctx.strokeStyle=penCss(st.r);ctx.lineWidth=(st.w||1.8)*gb.w/800;
+  ctx.beginPath();ctx.moveTo(q[0],q[1]);
+  if(q.length===2){ctx.lineTo(q[0]+.1,q[1]+.1)}
+  for(let i=2;i<q.length-2;i+=2){ctx.quadraticCurveTo(q[i],q[i+1],(q[i]+q[i+2])/2,(q[i+1]+q[i+3])/2)}
+  if(q.length>2)ctx.lineTo(q[q.length-2],q[q.length-1]);ctx.stroke()}
 function drawInk(){raf=0;const ctx=cv.getContext("2d"),dpr=window.devicePixelRatio||1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cv.width,cv.height);
   if(mode!=="month")return;const gb=gridBox();ctx.lineCap="round";ctx.lineJoin="round";
   getAy(ayKey(view)).cizgi.forEach(st=>drawStroke(ctx,st,gb));if(cur)drawStroke(ctx,cur,gb)}
 const queueDraw=()=>{if(!raf)raf=requestAnimationFrame(drawInk)};
-function toNorm(e){const s=sheetEl().getBoundingClientRect(),gb=gridBox();return[(e.clientX-s.left-gb.x)/gb.w,(e.clientY-s.top-gb.y)/gb.h]}
+function sheetPt(e){const s=sheetEl().getBoundingClientRect();return[e.clientX-s.left,e.clientY-s.top]}
 const r4=v=>Math.round(v*4000)/4000;
 function snapshotUndo(){const id=ayKey(view);undo.push({id,cizgi:JSON.parse(JSON.stringify(getAy(id).cizgi))});if(undo.length>60)undo.shift()}
-function eraseAt(e){const id=ayKey(view),[nx,ny]=toNorm(e),gb=gridBox(),R=14;
-  const hit=getAy(id).cizgi.findIndex(st=>{for(let i=0;i<st.p.length;i+=2){if(Math.hypot((st.p[i]-nx)*gb.w,(st.p[i+1]-ny)*gb.h)<R)return true}return false});
+function eraseAt(e){const id=ayKey(view),[px,py]=sheetPt(e),gb=gridBox(),R=14;
+  const hit=getAy(id).cizgi.findIndex(st=>{const q=strokePts(st,gb);for(let i=0;i<q.length;i+=2)if(Math.hypot(q[i]-px,q[i+1]-py)<R)return true;return false});
   if(hit>=0){snapshotUndo();ayMutate(id,d=>{d.cizgi.splice(hit,1)});queueDraw()}}
+let grp=null; // aynı kelimenin harfleri ortak çapayı paylaşır
+function addPt(px,py,gb){const ox=gb.x+cur.a[0]*gb.w,oy=gb.y+cur.a[1]*gb.h;cur.d.push(r4((px-ox)/gb.w),r4((py-oy)/gb.w))}
 cv.addEventListener("pointerdown",e=>{if(!inkOn)return;if(e.pointerType==="pen")penSeen=true;if(penSeen&&e.pointerType==="touch")return;
   e.preventDefault();cv.setPointerCapture(e.pointerId);curId=e.pointerId;
   if(eraser){eraseAt(e);return}
-  const [x,y]=toNorm(e);cur={r:penColor,w:penWide?3.6:1.8,p:[r4(x),r4(y)]};queueDraw()});
+  const gb=gridBox(),[px,py]=sheetPt(e);let a;
+  if(grp&&grp.id===ayKey(view)&&Date.now()-grp.t<1500&&px>grp.x0-80&&px<grp.x1+80&&py>grp.y0-50&&py<grp.y1+50)a=grp.a;
+  else a=[r4((px-gb.x)/gb.w),r4((py-gb.y)/gb.h)];
+  cur={r:penColor,w:penWide?3.6:1.8,a,d:[]};addPt(px,py,gb);queueDraw()});
 cv.addEventListener("pointermove",e=>{if(!inkOn||e.pointerId!==curId)return;
   if(eraser){if(e.buttons)eraseAt(e);return}
   if(!cur)return;const gb=gridBox();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
-  evs.forEach(ev=>{const [x,y]=toNorm(ev),n=cur.p.length;if(Math.hypot((x-cur.p[n-2])*gb.w,(y-cur.p[n-1])*gb.h)>=1.2)cur.p.push(r4(x),r4(y))});queueDraw()});
-function endStroke(e){if(e.pointerId!==curId)return;curId=null;if(!cur)return;const st=cur;cur=null;snapshotUndo();ayMutate(ayKey(view),d=>{d.cizgi.push(st)});queueDraw();paintInkBar()}
+  evs.forEach(ev=>{const [px,py]=sheetPt(ev),n=cur.d.length,ox=gb.x+cur.a[0]*gb.w,oy=gb.y+cur.a[1]*gb.h;
+    if(Math.hypot(px-(ox+cur.d[n-2]*gb.w),py-(oy+cur.d[n-1]*gb.w))>=1.2)addPt(px,py,gb)});queueDraw()});
+function endStroke(e){if(e.pointerId!==curId)return;curId=null;if(!cur)return;const st=cur;cur=null;
+  const gb=gridBox(),q=strokePts(st,gb);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<q.length;i+=2){x0=Math.min(x0,q[i]);x1=Math.max(x1,q[i]);y0=Math.min(y0,q[i+1]);y1=Math.max(y1,q[i+1])}
+  const id=ayKey(view);if(grp&&grp.a===st.a&&grp.id===id){grp.x0=Math.min(grp.x0,x0);grp.x1=Math.max(grp.x1,x1);grp.y0=Math.min(grp.y0,y0);grp.y1=Math.max(grp.y1,y1);grp.t=Date.now()}
+  else grp={id,a:st.a,t:Date.now(),x0,x1,y0,y1};
+  snapshotUndo();ayMutate(id,d=>{d.cizgi.push(st)});queueDraw();paintInkBar()}
 cv.addEventListener("pointerup",endStroke);cv.addEventListener("pointercancel",endStroke);
 function paintInkBar(){document.querySelectorAll("#inkbar .pc").forEach(b=>b.setAttribute("aria-pressed",String(!eraser&&b.dataset.c===penColor)));
   $("inkWidth").setAttribute("aria-pressed",String(penWide));$("inkErase").setAttribute("aria-pressed",String(eraser));$("inkUndo").disabled=!undo.length}
