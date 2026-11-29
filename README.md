@@ -1,0 +1,47 @@
+# Masa Ajandası
+
+Spiralli masa takvimi görünümünde, tek dosyalık bir günlük ajanda. Her güne **plan** yazılır, biten işler işaretlenir ve **yapabildiklerim** listesine düşer. Telefon ve tablette uygulama gibi kullanılmak üzere tasarlandı.
+
+**Canlı:** https://hubble658.github.io/masa-ajandasi/
+
+| Aylık görünüm | Haftalık görünüm |
+|---|---|
+| <img src="ekranlar/mobil-ay.png" width="300"> | <img src="ekranlar/mobil-hafta.png" width="300"> |
+
+| Koyu tema, gün paneli | Ayarlar |
+|---|---|
+| <img src="ekranlar/mobil-gun-koyu.png" width="300"> | <img src="ekranlar/mobil-ayarlar.png" width="300"> |
+
+<img src="ekranlar/masaustu-ay.png" alt="Tablet / masaüstü: ay yaprağı ve yanında gün paneli">
+
+<img src="ekranlar/masaustu-yil.png" alt="Yıl görünümü, Mevsimler teması">
+
+## Özellikler
+
+- **Ay / Hafta / Gün / Yıl** görünümleri. Ay kutularında maddelerin başı küçük yazıyla görünür.
+- Plan maddesi işaretlenince "plandan" etiketiyle Yapabildiklerim'e geçer; plansız işler de eklenebilir.
+- Bitmeyen işleri tek dokunuşla ertesi güne aktarma, günün notu.
+- **Özel günler:** resmî tatiller, Ramazan ve Kurban Bayramı, kandiller, Ramazan başlangıcı, Kadir Gecesi, Anneler Günü vb. Dinî günler tarayıcının hicri takviminden (Umm al-Qura) hesaplanır; 2026–2027 Diyanet takvimiyle karşılaştırıldı.
+- **21 renk teması.** Mevsimler, Gökkuşağı gibi temalarda her ayın kendi rengi var. Açık / koyu / sisteme göre tema.
+- Haftalık görünüm telefonda yan yana ya da alt alta.
+
+## Kullanım
+
+Kurulum yok: `index.html` dosyasını tarayıcıda açmak yeterli. Veriler tarayıcının yerel deposunda (`localStorage`) tutulur; başka cihazla eşitlenmez.
+
+Telefonda uygulama gibi kullanmak için canlı sayfayı açıp **Ana Ekrana Ekle** deyin (Safari: Paylaş → Ana Ekrana Ekle, Chrome: ⋮ → Ana ekrana ekle).
+
+Sayfa, claude.ai Artifact'i olarak açıldığında verileri kullanıcının hesabında tutar ve cihazlar arasında eşitler; bu ortam yoksa kendiliğinden yerel depoya geçer.
+
+## Ekran görüntüleri
+
+`ekranlar/` klasöründeki görüntüler örnek veriyle üretildi:
+
+```bash
+pip install playwright && playwright install chromium
+python3 araclar/ekran_al.py
+```
+
+## Teknik
+
+Tek HTML dosyası, kütüphane yok: düz JavaScript ve CSS. Yazı tipleri Google Fonts'tan (Barlow) yükleniyor. Renkler HSL tonundan türetilen CSS değişkenleriyle tanımlı; tema değişince yalnızca ton değişiyor.
