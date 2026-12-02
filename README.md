@@ -20,8 +20,8 @@ Spiralli masa takvimi görünümünde, tek dosyalık bir günlük ajanda. Her g�
 
 - **Ay / Hafta / Gün / Yıl** görünümleri. Ay kutularında maddelerin başı küçük yazıyla görünür.
 - Plan maddesi işaretlenince "plandan" etiketiyle Yapabildiklerim'e geçer; plansız işler de eklenebilir.
-- Bitmeyen işleri tek dokunuşla ertesi güne aktarma, günün notu.
-- **Ay sayfasına serbest not:** başlığın altına klavyeyle yazılan ay notu, ve **Kalem** moduyla takvimin üstüne ya da alttaki serbest alana elle yazma (tablette kalemle, telefonda parmakla). Her ay kendi sayfası gibi: aya geçince yazılar o ayda kalır, dönünce geri gelir.
+- Bitmeyen işleri tek dokunuşla ertesi güne aktarma; **Yarın devam** ile bir işi bugün yapıldı sayıp yarının planına da ekleme; günün notu.
+- **Ay sayfasına serbest not:** başlığın altına klavyeyle yazılan ay notu, ve **Kalem** moduyla takvimin üstüne ya da alttaki serbest alana elle yazma (bu alana klavyeyle de yazılabilir) (tablette kalemle, telefonda parmakla). Her ay kendi sayfası gibi: aya geçince yazılar o ayda kalır, dönünce geri gelir.
 - **Özel günler:** resmî tatiller, Ramazan ve Kurban Bayramı, kandiller, Ramazan başlangıcı, Kadir Gecesi, Anneler Günü vb. Dinî günler tarayıcının hicri takviminden (Umm al-Qura) hesaplanır; 2026–2027 Diyanet takvimiyle karşılaştırıldı.
 - **21 renk teması.** Mevsimler, Gökkuşağı gibi temalarda her ayın kendi rengi var. Açık / koyu / sisteme göre tema.
 - Haftalık görünüm telefonda yan yana ya da alt alta.

@@ -123,8 +123,9 @@ body.noscroll{overflow:hidden}
 .year12{margin-top:2px}
 .aynot{display:block;width:100%;resize:none;overflow:hidden;border:0;background:repeating-linear-gradient(to bottom,transparent 0,transparent 25px,var(--grid) 25px,var(--grid) 26px);background-attachment:local;line-height:26px;min-height:52px;padding:0 4px;margin:0 0 10px;color:var(--pen-mavi);font-family:var(--f-body);font-size:15px;font-style:italic}
 .aynot::placeholder{color:var(--muted);font-style:italic}
-.inkpad{position:relative;height:130px;margin-top:10px;border:1px dashed var(--grid);border-radius:4px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 25px,var(--wk) 25px,var(--wk) 26px)}
-.inkpad span{position:absolute;left:8px;top:6px;font-size:11px;color:var(--muted);letter-spacing:.04em}
+.inkpad{position:relative;min-height:130px;margin-top:10px;border:1px dashed var(--grid);border-radius:4px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 25px,var(--wk) 25px,var(--wk) 26px)}
+.inkpad textarea{display:block;width:100%;min-height:128px;resize:none;overflow:hidden;border:0;background:transparent;line-height:26px;padding:0 8px;color:var(--pen-mavi);font-family:var(--f-body);font-size:15px}
+.inkpad textarea::placeholder{color:var(--muted);font-size:12.5px}
 .ink{position:absolute;left:0;top:0;z-index:4;pointer-events:none}
 .navrow,.ctrls{position:relative;z-index:5}
 .ink.on{pointer-events:auto;touch-action:none;cursor:crosshair}
@@ -191,6 +192,11 @@ body.noscroll{overflow:hidden}
 .item.done .txt{text-decoration:line-through;color:var(--muted)}
 .del{flex:none;width:34px;height:34px;color:var(--muted);font-size:20px;border-radius:8px;opacity:.6}
 .del:hover{opacity:1}
+.cont{flex:none;height:30px;padding:0 10px;border:1px solid var(--grid);border-radius:999px;font-size:12.5px;font-weight:600;color:var(--navy);white-space:nowrap}
+.cont:hover{background:var(--sel)}
+.tag.dev{color:var(--navy);border-color:var(--navy)}
+.tag.dun{color:var(--muted);border-color:var(--grid)}
+@media (max-width:420px){.cont{padding:0 8px;font-size:11.5px}.cont .cl{display:none}}
 .tag{flex:none;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ok);border:1px solid var(--ok);padding:1px 6px;border-radius:4px}
 .bullet{flex:none;width:26px;text-align:center;color:var(--ok);font-weight:700}
 .add{display:flex;align-items:center;gap:10px;min-height:46px}
@@ -293,7 +299,7 @@ textarea{width:100%;min-height:120px;resize:vertical;border:0;color:inherit;font
       <div class="hint" id="mSum" style="padding:0 2px 8px;font-size:12.5px;color:var(--muted)">
       </div>
       <div class="grid" id="grid"></div>
-      <div class="inkpad" id="inkpad"><span>Serbest not alanı · Kalem ile yaz</span></div>
+      <div class="inkpad" id="inkpad"><textarea id="ayAlt" aria-label="Serbest not alanı" placeholder="Serbest not alanı: buraya yazabilir ya da Kalem ile çizebilirsin…"></textarea></div>
       <div class="wkv" id="wkv" hidden></div>
       <div class="dayv" id="dayv" hidden></div>
       <div class="year12" id="yearv" hidden>
@@ -361,7 +367,7 @@ let store=null;
 let mode="month";try{const m=localStorage.getItem("masa-ajandasi-gorunum");if(m==="week"||m==="day"||m==="year")mode=m}catch(e){}
 const blank=()=>({plan:[],did:[],note:""});
 const get=k=>days[k]||blank();
-function norm(o){return{plan:Array.isArray(o&&o.plan)?o.plan:[],did:Array.isArray(o&&o.did)?o.did:[],note:typeof (o&&o.note)==="string"?o.note:""}}
+function norm(o){return{...(o&&typeof o==="object"?o:{}),plan:Array.isArray(o&&o.plan)?o.plan:[],did:Array.isArray(o&&o.did)?o.did:[],note:typeof (o&&o.note)==="string"?o.note:""}}
 
 function mutate(k,fn,delay){
   const d=JSON.parse(JSON.stringify(get(k)));fn(d);days[k]=d;pending.add(k);
@@ -466,6 +472,7 @@ function renderMonth(){
   }
   $("mSum").textContent=pAll?"Bu ay "+pDone+"/"+pAll+" plan tamam":"";
   const an=$("ayNot");if(document.activeElement!==an){an.value=getAy(ayKey(view)).not;}growNot();
+  const al=$("ayAlt");if(document.activeElement!==al){al.value=getAy(ayKey(view)).alt||"";}growAlt();
   requestAnimationFrame(resizeInk);
 }
 /* renk temaları: her ay için [ton, doygunluk] */
@@ -599,8 +606,8 @@ function evChips(list){const w=mk("div","evs");list.forEach(e=>w.append(mk("span
 /* ---------- ay notu + kalem ---------- */
 const aylar={},ayPending=new Set(),ayTimers={};let aySave=null;
 const ayKey=d=>"ay-"+d.getFullYear()+"-"+pad(d.getMonth()+1);
-const normAy=o=>({not:typeof (o&&o.not)==="string"?o.not:"",cizgi:Array.isArray(o&&o.cizgi)?o.cizgi.filter(c=>c&&(Array.isArray(c.d)&&Array.isArray(c.a)||Array.isArray(c.p))):[]});
-const getAy=id=>aylar[id]||{not:"",cizgi:[]};
+const normAy=o=>({...(o&&typeof o==="object"?o:{}),alt:typeof (o&&o.alt)==="string"?o.alt:"",not:typeof (o&&o.not)==="string"?o.not:"",cizgi:Array.isArray(o&&o.cizgi)?o.cizgi.filter(c=>c&&(Array.isArray(c.d)&&Array.isArray(c.a)||Array.isArray(c.p))):[]});
+const getAy=id=>aylar[id]||{not:"",alt:"",cizgi:[]};
 function ayMutate(id,fn,delay){const d=JSON.parse(JSON.stringify(getAy(id)));fn(d);aylar[id]=d;ayPending.add(id);clearTimeout(ayTimers[id]);ayTimers[id]=setTimeout(()=>ayFlush(id),delay==null?500:delay)}
 async function ayFlush(id){
   try{if(aySave)await aySave(id,aylar[id]);else localStorage.setItem("masa-ajandasi-aylar",JSON.stringify(aylar))}
@@ -608,6 +615,8 @@ async function ayFlush(id){
   ayPending.delete(id)}
 function growNot(){const a=$("ayNot");const h0=a.style.height;a.style.height="auto";a.style.height=Math.max(52,a.scrollHeight)+"px";if(a.style.height!==h0)requestAnimationFrame(resizeInk)}
 $("grid").addEventListener("animationend",()=>requestAnimationFrame(resizeInk));
+function growAlt(){const a=$("ayAlt");const h0=a.style.height;a.style.height="auto";a.style.height=Math.max(128,Math.ceil(a.scrollHeight/26)*26)+"px";if(a.style.height!==h0)requestAnimationFrame(resizeInk)}
+$("ayAlt").addEventListener("input",e=>{const v=e.target.value;growAlt();ayMutate(ayKey(view),d=>{d.alt=v},800)});
 $("ayNot").addEventListener("input",e=>{const v=e.target.value;growNot();ayMutate(ayKey(view),d=>{d.not=v},800)});
 
 let inkOn=false,penColor="mavi",penWide=false,eraser=false,penSeen=false,cur=null,curId=null,undo=[],raf=0;
@@ -660,7 +669,7 @@ cv.addEventListener("pointerup",endStroke);cv.addEventListener("pointercancel",e
 function paintInkBar(){document.querySelectorAll("#inkbar .pc").forEach(b=>b.setAttribute("aria-pressed",String(!eraser&&b.dataset.c===penColor)));
   $("inkWidth").setAttribute("aria-pressed",String(penWide));$("inkErase").setAttribute("aria-pressed",String(eraser));$("inkUndo").disabled=!undo.length}
 function setInk(on){inkOn=on;cv.classList.toggle("on",on);sheetEl().classList.toggle("inking",on);$("inkbar").hidden=!on;$("penBtn").setAttribute("aria-pressed",String(on));
-  if(on){$("ayNot").blur();paintInkBar();requestAnimationFrame(resizeInk)}else{cur=null;curId=null}}
+  if(on){$("ayNot").blur();$("ayAlt").blur();paintInkBar();requestAnimationFrame(resizeInk)}else{cur=null;curId=null}}
 $("penBtn").onclick=()=>setInk(!inkOn);
 $("inkDone").onclick=()=>setInk(false);
 document.querySelectorAll("#inkbar .pc").forEach(b=>b.onclick=()=>{penColor=b.dataset.c;eraser=false;paintInkBar()});
@@ -722,7 +731,11 @@ function renderPanel(keepLists){
     const c=mk("button","chk","✓");c.type="button";c.setAttribute("aria-label",p.done?"Yapılmadı olarak işaretle":"Yapıldı olarak işaretle");
     c.onclick=()=>togglePlan(k,p.id);
     const t=textInput(p.text,v=>mutate(k,dd=>{const x=dd.plan.find(q=>q.id===p.id);if(x)x.text=v;const y=dd.did.find(q=>q.from===p.id);if(y)y.text=v},600));
-    li.append(c,t,delBtn(()=>mutate(k,dd=>{dd.plan=dd.plan.filter(q=>q.id!==p.id);dd.did=dd.did.filter(q=>q.from!==p.id)})));pl.append(li)});
+    li.append(c,t);
+    if(p.dunden)li.append(mk("span","tag dun","dünden"));
+    if(p.devam)li.append(mk("span","tag dev","yarın da"));
+    else{const cb=mk("button","cont","↪ Yarın");cb.append(mk("span","cl"," devam"));cb.type="button";cb.title="Bugün yapıldı say, yarının planına da ekle";cb.setAttribute("aria-label","Yarın devam et: bugün yapıldı say ve yarına da ekle");cb.onclick=()=>devamEt(k,p.id);li.append(cb)}
+    li.append(delBtn(()=>mutate(k,dd=>{dd.plan=dd.plan.filter(q=>q.id!==p.id);dd.did=dd.did.filter(q=>q.from!==p.id)})));pl.append(li)});
   if(!data.plan.length)pl.append(mk("li","empty","Bu güne henüz plan yazılmadı."));
   const total=data.plan.length,done=data.plan.filter(p=>p.done).length,left=total-done;
   $("planCnt").textContent=total?done+"/"+total:"";
@@ -731,7 +744,7 @@ function renderPanel(keepLists){
   data.did.forEach(x=>{
     const li=mk("li","item");li.append(mk("span","bullet","✓"));
     li.append(textInput(x.text,v=>mutate(k,dd=>{const y=dd.did.find(q=>q.id===x.id);if(y)y.text=v;if(x.from){const p=dd.plan.find(q=>q.id===x.from);if(p)p.text=v}},600)));
-    if(x.from)li.append(mk("span","tag","plandan"));
+    if(x.from)li.append(mk("span","tag"+(x.devam?" dev":""),x.devam?"yarın devam":"plandan"));
     li.append(delBtn(()=>mutate(k,dd=>{dd.did=dd.did.filter(q=>q.id!==x.id);if(x.from){const p=dd.plan.find(q=>q.id===x.from);if(p)p.done=false}})));
     dl.append(li)});
   if(!data.did.length)dl.append(mk("li","empty","Plandakileri işaretledikçe burada birikir; plansız yaptıklarını da ekleyebilirsin."));
@@ -743,7 +756,13 @@ function textInput(v,onChange){const i=mk("input","txt");i.value=v;i.setAttribut
   i.addEventListener("keydown",e=>{if(e.key==="Enter")i.blur()});return i}
 function delBtn(fn){const b=mk("button","del","×");b.type="button";b.setAttribute("aria-label","Sil");b.onclick=fn;return b}
 
-function togglePlan(k,id){mutate(k,d=>{const p=d.plan.find(q=>q.id===id);if(!p)return;p.done=!p.done;
+function devamEt(k,id){const p=get(k).plan.find(q=>q.id===id);if(!p)return;
+  const [yy,mm,dd]=k.split("-").map(Number),nk=key(new Date(yy,mm-1,dd+1));
+  mutate(k,d=>{const x=d.plan.find(q=>q.id===id);if(!x)return;x.done=true;x.devam=true;
+    const y=d.did.find(q=>q.from===id);if(y)y.devam=true;else d.did.unshift({id:uid(),text:x.text,from:id,devam:true})});
+  mutate(nk,d=>{if(!d.plan.some(q=>q.text===p.text&&!q.done))d.plan.push({id:uid(),text:p.text,done:false,dunden:true})});
+  setStatus("“"+p.text+"” bugün yapıldı sayıldı ve yarının planına eklendi.")}
+function togglePlan(k,id){mutate(k,d=>{const p=d.plan.find(q=>q.id===id);if(!p)return;p.done=!p.done;if(!p.done){delete p.devam}
   if(p.done){if(!d.did.some(q=>q.from===id))d.did.unshift({id:uid(),text:p.text,from:id})}else d.did=d.did.filter(q=>q.from!==id)})}
 $("planForm").addEventListener("submit",e=>{e.preventDefault();const i=$("planInput"),v=i.value.trim();if(!v)return;mutate(key(sel),d=>d.plan.push({id:uid(),text:v,done:false}));i.value="";i.focus()});
 $("didForm").addEventListener("submit",e=>{e.preventDefault();const i=$("didInput"),v=i.value.trim();if(!v)return;mutate(key(sel),d=>d.did.push({id:uid(),text:v}));i.value="";i.focus()});
