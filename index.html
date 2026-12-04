@@ -194,8 +194,8 @@ body.noscroll{overflow:hidden}
 .item.done .txt{text-decoration:line-through;color:var(--muted)}
 .del{flex:none;width:34px;height:34px;color:var(--muted);font-size:20px;border-radius:8px;opacity:.6}
 .del:hover{opacity:1}
-.hours{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:8px 0 4px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.hr{height:36px;border:1px solid var(--grid);border-radius:6px;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600;transition:background .1s}
+.hours{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));justify-items:center;gap:8px 4px;padding:10px 0 6px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.hr{width:min(42px,100%);aspect-ratio:1;max-width:100%;border:1.5px solid var(--grid);border-radius:50%;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600;transition:background .1s}
 .hr:hover{border-color:var(--navy)}
 .hr.on{background:var(--navy);border-color:var(--navy);color:var(--navy-ink)}
 .hr.now:not(.on){box-shadow:inset 0 0 0 1.5px var(--navy);color:var(--navy)}
