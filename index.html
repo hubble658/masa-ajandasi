@@ -205,6 +205,11 @@ body.noscroll{overflow:hidden}
 .cell .hstrip i.on{background:var(--navy);opacity:1}
 .cell.hasstrip{padding-bottom:12px}
 @media (max-width:620px){.cell .hrs{display:none}.cell .hstrip{left:2px;right:2px;bottom:3px;height:3px;gap:.5px}.cell.today .n{font-size:13px;padding:2px 4px;right:2px;top:2px}}
+.item.ert .et{flex:1;min-width:0;color:var(--muted);font-style:italic;padding:10px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chk.ec{border-style:dashed;color:var(--muted);font-weight:600}
+.tag.ert{color:var(--muted);border-color:var(--grid)}
+.ln.e{color:var(--muted);font-style:italic;border-left-color:var(--grid)}
+.wi.e{color:var(--muted);font-style:italic}.wi.e .c{border-style:dashed;color:var(--muted)}
 .cont{flex:none;height:30px;padding:0 10px;border:1px solid var(--grid);border-radius:999px;font-size:12.5px;font-weight:600;color:var(--navy);white-space:nowrap}
 .cont:hover{background:var(--sel)}
 .tag.dev{color:var(--navy);border-color:var(--navy)}
@@ -380,6 +385,7 @@ let sel=todayD(),view=new Date(sel.getFullYear(),sel.getMonth(),1);
 const days={},pending=new Set(),timers={};
 let store=null;
 let mode="month";try{const m=localStorage.getItem("masa-ajandasi-gorunum");if(m==="week"||m==="day"||m==="year")mode=m}catch(e){}
+const aktif=pl=>pl.filter(p=>!p.ertelendi);
 const blank=()=>({plan:[],did:[],note:"",saat:[]});
 const get=k=>days[k]||blank();
 function norm(o){return{...(o&&typeof o==="object"?o:{}),saat:Array.isArray(o&&o.saat)?o.saat.filter(h=>Number.isInteger(h)&&h>=0&&h<24):[],plan:Array.isArray(o&&o.plan)?o.plan:[],did:Array.isArray(o&&o.did)?o.did:[],note:typeof (o&&o.note)==="string"?o.note:""}}
@@ -422,10 +428,11 @@ function renderWeek(){
     const col=mk("div","wday"+(i>=5?" we":"")+(k===tk?" today":"")+(k===sk?" sel":""));
     const h=mk("button","wdh");h.type="button";h.append(mk("b",null,d.getDate()),mk("span","lg",GUNLER[d.getDay()]),mk("span","sh",HB[(d.getDay()+6)%7][0]));
     const wev=ozel(d);
-    const tot=data.plan.length,dn=data.plan.filter(p=>p.done).length;pd+=dn;pa+=tot;
+    const tot=aktif(data.plan).length,dn=aktif(data.plan).filter(p=>p.done).length;pd+=dn;pa+=tot;
     const hs=(data.saat||[]).length;if(tot||hs)h.append(mk("em",null,[tot?dn+"/"+tot:"",hs?hs+"s":""].filter(Boolean).join(" · ")));
     h.onclick=()=>{selectDay(d);openPanel()};col.append(h);if(wev.length)col.append(evChips(wev));
-    data.plan.forEach(p=>{const r=mk("div","wi"+(p.done?" d":""));const c=mk("button","c","✓");c.type="button";
+    data.plan.forEach(p=>{if(p.ertelendi){const r=mk("div","wi e");r.append(mk("span","c","→"),mk("span","t",p.text));col.append(r);return}
+      const r=mk("div","wi"+(p.done?" d":""));const c=mk("button","c","✓");c.type="button";
       c.setAttribute("aria-label",p.done?"Yapılmadı olarak işaretle":"Yapıldı olarak işaretle");c.onclick=()=>togglePlan(k,p.id);
       r.append(c,mk("span","t",p.text));col.append(r)});
     data.did.filter(x=>!x.from).forEach(x=>{const r=mk("div","wi x");r.append(mk("span","c","✓"),mk("span","t",x.text));r.querySelector(".c").style.borderColor="transparent";r.querySelector(".c").style.color="var(--ok)";col.append(r)});
@@ -439,7 +446,7 @@ function renderDayView(){
   const v=$("dayv");v.textContent="";v.className="dayv"+(((d.getDay()+6)%7)>=5?" we":"");
   v.append(mk("div","dm",AYLAR[d.getMonth()]),mk("div","dn",d.getDate()),mk("div","dw",GUNLER[d.getDay()]));
   const dev=ozel(d);if(dev.length){const ch=evChips(dev);ch.style.justifyContent="center";v.append(ch)}
-  const tot=data.plan.length,dn=data.plan.filter(p=>p.done).length,ex=data.did.filter(x=>!x.from).length;
+  const tot=aktif(data.plan).length,dn=aktif(data.plan).filter(p=>p.done).length,ex=data.did.filter(x=>!x.from).length;
   const hs2=(data.saat||[]).length;v.append(mk("div","ds",(tot?dn+"/"+tot+" plan tamam":"Plan yok")+(ex?" · +"+ex+" ekstra":"")+(hs2?" · "+hs2+" saat çalışma":"")));
   const m=mk("div","meter"),f=mk("i");f.style.width=tot?Math.round(dn/tot*100)+"%":"0%";m.append(f);v.append(m);
   $("mSum").textContent=isoWeek(d)+". hafta · yılın "+(Math.round((d-new Date(d.getFullYear(),0,1))/864e5)+1)+". günü";
@@ -475,8 +482,8 @@ function renderMonth(){
         const st=mk("span","hstrip");st.setAttribute("aria-hidden","true");const h0=data.saat.some(h=>h<6)?0:6;for(let h=h0;h<24;h++)st.append(mk("i",ss.has(h)?"on":""));c.append(st);c.classList.add("hasstrip");
         c.setAttribute("aria-label",c.getAttribute("aria-label")+", "+data.saat.length+" saat çalışma")}
       if(data){
-        if(inM){pAll+=data.plan.length;pDone+=data.plan.filter(p=>p.done).length}
-        const lines=[...data.plan.map(p=>({t:p.text,c:p.done?"d":""})),...data.did.filter(x=>!x.from).map(x=>({t:(narrowCell()?"":"✓ ")+x.text,c:"x"}))];
+        if(inM){pAll+=aktif(data.plan).length;pDone+=aktif(data.plan).filter(p=>p.done).length}
+        const lines=[...data.plan.map(p=>({t:(p.ertelendi?"→ ":"")+p.text,c:p.ertelendi?"e":p.done?"d":""})),...data.did.filter(x=>!x.from).map(x=>({t:(narrowCell()?"":"✓ ")+x.text,c:"x"}))];
         const max=evs.length?2:3;lines.slice(0,max).forEach(l=>c.append(mk("span","ln"+(l.c?" "+l.c:""),l.t)));
         if(lines.length>max)c.append(mk("span","ln more","+"+(lines.length-max)+" daha"));
         const pips=mk("span","pips");
@@ -746,6 +753,8 @@ function renderPanel(keepLists){
   if(keepLists&&ae&&ae.classList&&ae.classList.contains("txt"))return; // yazarken listeyi yeniden çizme
   const pl=$("planList");pl.textContent="";
   data.plan.forEach(p=>{
+    if(p.ertelendi){const li=mk("li","item ert");li.append(mk("span","chk ec","→"),mk("span","txt et",p.text),mk("span","tag ert","yarına ertelendi"));
+      const u=mk("button","cont","Geri al");u.type="button";u.setAttribute("aria-label","Ertelemeyi geri al");u.onclick=()=>erteGeriAl(k,p.id);li.append(u);pl.append(li);return}
     const li=mk("li","item"+(p.done?" done":""));
     const c=mk("button","chk","✓");c.type="button";c.setAttribute("aria-label",p.done?"Yapılmadı olarak işaretle":"Yapıldı olarak işaretle");
     c.onclick=()=>togglePlan(k,p.id);
@@ -753,12 +762,13 @@ function renderPanel(keepLists){
     li.append(c,t);
     if(p.dunden)li.append(mk("span","tag dun","dünden"));
     if(p.devam)li.append(mk("span","tag dev","yarın da"));
-    else{const cb=mk("button","cont","↪ Yarın");cb.append(mk("span","cl"," devam"));cb.type="button";cb.title="Bugün yapıldı say, yarının planına da ekle";cb.setAttribute("aria-label","Yarın devam et: bugün yapıldı say ve yarına da ekle");cb.onclick=()=>devamEt(k,p.id);li.append(cb)}
+    else{if(!p.done){const eb=mk("button","cont","→ Ertele");eb.type="button";eb.title="Yapmadım: yarına ertele (bugün yapıldı sayılmaz)";eb.setAttribute("aria-label","Ertele: yapılmadı, yarının planına taşı");eb.onclick=()=>ertele(k,p.id);li.append(eb)}
+      const cb=mk("button","cont","↪");cb.append(mk("span","cl"," Yarın devam"));cb.type="button";cb.title="Bugün yapıldı say, yarının planına da ekle";cb.setAttribute("aria-label","Yarın devam et: bugün yapıldı say ve yarına da ekle");cb.onclick=()=>devamEt(k,p.id);li.append(cb)}
     li.append(delBtn(()=>mutate(k,dd=>{dd.plan=dd.plan.filter(q=>q.id!==p.id);dd.did=dd.did.filter(q=>q.from!==p.id)})));pl.append(li)});
   if(!data.plan.length)pl.append(mk("li","empty","Bu güne henüz plan yazılmadı."));
-  const total=data.plan.length,done=data.plan.filter(p=>p.done).length,left=total-done;
+  const total=aktif(data.plan).length,done=aktif(data.plan).filter(p=>p.done).length,left=total-done;
   $("planCnt").textContent=total?done+"/"+total:"";
-  $("carryBtn").hidden=!left;$("carryBtn").textContent="Kalan "+left+" işi yarına aktar →";
+  $("carryBtn").hidden=!left;$("carryBtn").textContent="Kalan "+left+" işi yarına ertele →";
   const dl=$("didList");dl.textContent="";
   data.did.forEach(x=>{
     const li=mk("li","item");li.append(mk("span","bullet","✓"));
@@ -793,6 +803,14 @@ function textInput(v,onChange){const i=mk("input","txt");i.value=v;i.setAttribut
   i.addEventListener("keydown",e=>{if(e.key==="Enter")i.blur()});return i}
 function delBtn(fn){const b=mk("button","del","×");b.type="button";b.setAttribute("aria-label","Sil");b.onclick=fn;return b}
 
+const yarinKey=k=>{const [yy,mm,dd]=k.split("-").map(Number);return key(new Date(yy,mm-1,dd+1))};
+function ertele(k,id,sessiz){const p=get(k).plan.find(q=>q.id===id);if(!p||p.done||p.ertelendi)return;const nk=yarinKey(k),nid=uid();
+  mutate(nk,d=>{if(!d.plan.some(q=>q.text===p.text&&!q.done))d.plan.push({id:nid,text:p.text,done:false,dunden:true,ertelenen:k})});
+  mutate(k,d=>{const x=d.plan.find(q=>q.id===id);if(x){x.ertelendi=true;x.erteId=nid}});
+  if(!sessiz)setStatus("“"+p.text+"” yarına ertelendi.")}
+function erteGeriAl(k,id){const p=get(k).plan.find(q=>q.id===id);if(!p)return;const nk=yarinKey(k);
+  if(p.erteId)mutate(nk,d=>{d.plan=d.plan.filter(q=>!(q.id===p.erteId&&!q.done))});
+  mutate(k,d=>{const x=d.plan.find(q=>q.id===id);if(x){delete x.ertelendi;delete x.erteId}});setStatus("Erteleme geri alındı.")}
 function devamEt(k,id){const p=get(k).plan.find(q=>q.id===id);if(!p)return;
   const [yy,mm,dd]=k.split("-").map(Number),nk=key(new Date(yy,mm-1,dd+1));
   mutate(k,d=>{const x=d.plan.find(q=>q.id===id);if(!x)return;x.done=true;x.devam=true;
@@ -804,9 +822,8 @@ function togglePlan(k,id){mutate(k,d=>{const p=d.plan.find(q=>q.id===id);if(!p)r
 $("planForm").addEventListener("submit",e=>{e.preventDefault();const i=$("planInput"),v=i.value.trim();if(!v)return;mutate(key(sel),d=>d.plan.push({id:uid(),text:v,done:false}));i.value="";i.focus()});
 $("didForm").addEventListener("submit",e=>{e.preventDefault();const i=$("didInput"),v=i.value.trim();if(!v)return;mutate(key(sel),d=>d.did.push({id:uid(),text:v}));i.value="";i.focus()});
 $("note").addEventListener("input",e=>{const v=e.target.value;mutate(key(sel),d=>{d.note=v},800)});
-$("carryBtn").onclick=()=>{const k=key(sel),nk=key(addDays(sel,1)),left=get(k).plan.filter(p=>!p.done);if(!left.length)return;
-  mutate(nk,d=>{left.forEach(p=>{if(!d.plan.some(q=>q.text===p.text))d.plan.push({id:uid(),text:p.text,done:false})})});
-  mutate(k,d=>{d.plan=d.plan.filter(p=>p.done)});setStatus(left.length+" iş yarına aktarıldı.")};
+$("carryBtn").onclick=()=>{const k=key(sel),left=aktif(get(k).plan).filter(p=>!p.done);if(!left.length)return;
+  left.forEach(p=>ertele(k,p.id,true));setStatus(left.length+" iş yarına ertelendi.")};
 
 function selectDay(d){const old=sel;sel=new Date(d.getFullYear(),d.getMonth(),d.getDate());
   if(sel.getMonth()!==view.getMonth()||sel.getFullYear()!==view.getFullYear()){view=new Date(sel.getFullYear(),sel.getMonth(),1);yearShown=null;if(mode==="month")animate(sel>old?1:-1)}render()}
