@@ -345,6 +345,9 @@ textarea{width:100%;min-height:120px;resize:vertical;border:0;color:inherit;font
 .blk-f .addk{margin-left:auto;font-size:13px;font-weight:600;color:var(--navy);padding:4px 0}
 .addrow{justify-self:start;font-size:13.5px;font-weight:600;color:var(--navy);padding:8px 12px;border:1px dashed var(--grid);border-radius:8px}
 .addrow:hover,.cont:hover{background:var(--sel)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);padding:10px 12px 10px 16px;border-radius:12px;background:var(--ink);color:var(--paper);font-size:14px;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+.toast span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast button{flex:none;font-weight:700;color:var(--paper);padding:4px 8px;border-radius:8px;text-decoration:underline}
 .rapor b{font-weight:700;font-size:15px}
 .rapor{margin:4px 0 0;padding:10px 12px;border-radius:10px;background:var(--sel);font-family:var(--f-body);font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text}
 .status{font-size:12px;color:var(--muted);text-align:center;padding-top:8px}
@@ -456,6 +459,7 @@ textarea{width:100%;min-height:120px;resize:vertical;border:0;color:inherit;font
     </div>
   </aside>
 </div>
+<div class="toast" id="toast" role="status" hidden></div>
 <div class="set-wrap" id="settings" hidden>
   <div class="set-scrim" id="setScrim"></div>
   <div class="set-card" role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -911,6 +915,15 @@ window.addEventListener("pointerup",()=>{hrPaint=null});window.addEventListener(
 $("hours").addEventListener("keydown",e=>{const b=e.target.closest(".hr");if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();setHour(+b.dataset.h,!b.classList.contains("on"))}});
 $("hrNight").onclick=()=>{showNight=!showNight;renderHours(key(sel),get(key(sel)))};
 /* ---------- kronometre / soru / deneme / rapor ---------- */
+// Silme onay penceresi yerine (Claude uygulamasında confirm() engelleniyor) hemen sil + "Geri al" bildirimi.
+let toastT=0;
+function silGeriAl(k,alan,id,ad){const liste=get(k)[alan]||[],i=liste.findIndex(x=>x.id===id);if(i<0)return;
+  const eski=JSON.parse(JSON.stringify(liste[i]));
+  mutate(k,d=>{d[alan]=(d[alan]||[]).filter(x=>x.id!==id)},300);
+  const t=$("toast");t.textContent="";t.append(mk("span",null,"Silindi: "+ad));
+  const g=mk("button",null,"Geri al");g.type="button";
+  g.onclick=()=>{mutate(k,d=>{const a=d[alan]=d[alan]||[];if(!a.some(x=>x.id===id))a.splice(Math.min(i,a.length),0,eski)},300);t.hidden=true};
+  t.append(g);t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},7000)}
 let showHours=false;
 const odakta=box=>{const a=document.activeElement;return !!box.dataset.spin||(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA")&&box.contains(a))};
 let spinDur=null;window.addEventListener("pointerup",()=>{if(spinDur)spinDur()});window.addEventListener("blur",()=>{if(spinDur)spinDur()});
@@ -976,7 +989,7 @@ function renderSoru(k,data){
   list.forEach(b=>{const el=mk("div","blk");el.dataset.id=b.id;
     const h=mk("div","blk-h"),ad=mk("input","bad");ad.placeholder="Bölüm adı";ad.setAttribute("list","dlBolum");ad.value=b.ad||"";ad.setAttribute("aria-label","Bölüm adı");
     ad.oninput=()=>up(b.id,x=>{x.ad=ad.value});
-    h.append(ad,delBtn(()=>{if((soruOzet(b).n||b.ad)&&!confirm("“"+(b.ad||"Bölüm")+"” silinsin mi?"))return;mutate(k,d=>{d.soru=(d.soru||[]).filter(x=>x.id!==b.id)})}));
+    h.append(ad,delBtn(()=>silGeriAl(k,"soru",b.id,(b.ad||"").trim()||"Bölüm")));
     const c=mk("div","scols");[["Konu"],["Yanlış","cy"],["Boş","cb"],["Doğru","cd"],["Toplam"],[""]].forEach(([t,cl])=>c.append(mk("span",cl,t)));
     el.append(h,durInput(b.sure,"Bölüm süresi",v=>up(b.id,x=>{if(v)x.sure=v;else delete x.sure})),c);
     (b.satir||[]).forEach(r=>{const row=mk("div","srow");row.dataset.r=r.id;
@@ -1016,7 +1029,7 @@ function renderCalisma(k,data){
     const grow=()=>{ad.style.height="auto";ad.style.height=ad.scrollHeight+"px"};
     ad.oninput=()=>{ad.value=ad.value.replace(/\n/g," ");grow();up(c.id,x=>{x.ad=ad.value})};
     ad.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();ad.blur()}});requestAnimationFrame(grow);
-    h.append(ds,ad,delBtn(()=>{const t=((c.ders||"")+" "+(c.ad||"")).trim();if(t&&!confirm("“"+t+"” silinsin mi?"))return;mutate(k,d=>{d.calisma=(d.calisma||[]).filter(x=>x.id!==c.id)})}));
+    h.append(ds,ad,delBtn(()=>silGeriAl(k,"calisma",c.id,((c.ders||"")+" "+(c.ad||"")).trim()||"Konu çalışması")));
     el.append(h,durInput(c.sure,"Çalışma süresi",v=>up(c.id,x=>{if(v)x.sure=v;else delete x.sure})));
     const f=mk("div","blk-f"),hz=mk("span","hiz",hizOf(c)?fmtNet(hizOf(c))+"× hızında":"");
     if(c.vn||c.vs||videoAcik.has(c.id)){
@@ -1038,7 +1051,7 @@ function renderDeneme(k,data){
   list.forEach((t,i)=>{const el=mk("div","blk den");el.dataset.id=t.id;
     const h=mk("div","blk-h"),ad=mk("input","bad");ad.placeholder="Deneme "+(i+1);ad.value=t.ad||"";ad.setAttribute("aria-label","Deneme adı");
     ad.oninput=()=>up(t.id,x=>{x.ad=ad.value});
-    h.append(ad,delBtn(()=>{if(satirTop(t)&&!confirm("“"+(t.ad||"Deneme "+(i+1))+"” silinsin mi?"))return;mutate(k,d=>{d.deneme=(d.deneme||[]).filter(x=>x.id!==t.id)})}));
+    h.append(ad,delBtn(()=>silGeriAl(k,"deneme",t.id,(t.ad||"").trim()||"Deneme "+(i+1))));
     const c=mk("div","scols");[[""],["Yanlış","cy"],["Boş","cb"],["Doğru","cd"],["Net"]].forEach(([t,cl])=>c.append(mk("span",cl,t)));
     const row=mk("div","srow");row.append(mk("span","tot",satirTop(t)?satirTop(t)+" soru":""));
     [["y","yanlış"],["b","boş"],["d","doğru"]].forEach(([f,l])=>row.append(numInput(t[f],l,v=>up(t.id,x=>{if(v==null)delete x[f];else x[f]=v}))));
