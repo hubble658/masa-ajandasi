@@ -12,6 +12,10 @@ Spiralli masa takvimi görünümünde, tek dosyalık bir günlük ajanda. Her g�
 |---|---|
 | <img src="ekranlar/mobil-gun-koyu.png" width="300"> | <img src="ekranlar/mobil-ayarlar.png" width="300"> |
 
+| Soru çözümü ve denemeler | Gün sonu raporu |
+|---|---|
+| <img src="ekranlar/mobil-soru.png" width="300"> | <img src="ekranlar/mobil-rapor.png" width="300"> |
+
 <img src="ekranlar/masaustu-ay.png" alt="Tablet / masaüstü: ay yaprağı ve yanında gün paneli">
 
 <img src="ekranlar/masaustu-yil.png" alt="Yıl görünümü, Mevsimler teması">

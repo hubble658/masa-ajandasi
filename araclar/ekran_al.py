@@ -6,11 +6,23 @@ KOK = pathlib.Path(__file__).resolve().parent.parent
 URL = (KOK / "index.html").as_uri()
 OUT = KOK / "ekranlar"
 
-def gun(plan=(), did=(), note=""):
+def gun(plan=(), did=(), note="", **ek):
     p = [{"id": f"p{i}", "text": t, "done": d} for i, (t, d) in enumerate(plan)]
     dd = [{"id": f"x{p_['id']}", "text": p_["text"], "from": p_["id"]} for p_ in p if p_["done"]]
     dd += [{"id": f"d{i}", "text": t} for i, t in enumerate(did)]
-    return {"plan": p, "did": dd, "note": note}
+    return {"plan": p, "did": dd, "note": note, **ek}
+
+SORU = [
+    {"id": "s1", "ad": "Patoloji SST", "sure": 360, "satir": [
+        {"id": "r1", "konu": "Endokrin", "y": 14, "b": 23, "d": 32},
+        {"id": "r2", "konu": "Deri", "y": 12, "b": 21, "d": 28},
+        {"id": "r3", "konu": "Kas iskelet", "y": 7, "b": 14, "d": 33}]},
+    {"id": "s2", "ad": "Fizyoloji tekrar", "sure": 200, "satir": [{"id": "r4", "y": 22, "b": 17, "d": 20}]},
+]
+DENEME = [
+    {"id": "t1", "ad": "Genel deneme 3", "sure": 150, "y": 20, "b": 10, "d": 90},
+    {"id": "t2", "ad": "Branş denemesi", "sure": 45, "y": 6, "b": 4, "d": 30},
+]
 
 ORNEK = {
     "2026-11-02": gun([("Haftalık plan", True), ("Spor", True)]),
@@ -28,10 +40,14 @@ ORNEK = {
     "2026-11-27": gun([("Sınav tekrarı", True), ("Kitap", False)]),
     "2026-11-28": gun([("Yürüyüş", True)], ["Film izledim"]),
     "2026-11-29": gun([("Haftalık plan", True), ("Ders çalış", True), ("Çamaşır", False), ("Kitap 20 sayfa", False)],
-                      ["Annemi aradım"], "Sakin bir pazar. Yarın erken başla."),
+                      ["Annemi aradım"], "Sakin bir pazar. Yarın erken başla.",
+                      krono=560, soru=SORU, deneme=DENEME),
     "2026-11-30": gun([("Proje teslimi", False), ("Spor", False)]),
     "2026-12-01": gun([("Yeni ay planı", False)]),
 }
+
+for _g, _k in {"2026-11-23": 330, "2026-11-25": 420, "2026-11-26": 385, "2026-11-27": 510, "2026-11-28": 300}.items():
+    ORNEK[_g]["krono"] = _k
 
 def ac(br, w, h, mobil, ayar):
     ctx = br.new_context(viewport={"width": w, "height": h}, device_scale_factor=2,
@@ -62,6 +78,12 @@ with sync_playwright() as p:
     c, pg = ac(br, 390, 844, True, {**temel, "masa-ajandasi-gorunum": "month", "masa-ajandasi-isik": "koyu", "masa-ajandasi-tema": "gunbatimi"})
     pg.evaluate("document.querySelector('.panel').scrollIntoView()"); pg.wait_for_timeout(200)
     pg.screenshot(path=OUT / "mobil-gun-koyu.png"); c.close()
+
+    c, pg = ac(br, 390, 844, True, {**temel, "masa-ajandasi-gorunum": "month"})
+    pg.evaluate("window.scrollTo(0, document.querySelector('#krS').getBoundingClientRect().top + scrollY - 90)"); pg.wait_for_timeout(200)
+    pg.screenshot(path=OUT / "mobil-soru.png")
+    pg.evaluate("window.scrollTo(0, document.querySelector('#rapor').getBoundingClientRect().bottom + scrollY - 800)"); pg.wait_for_timeout(200)
+    pg.screenshot(path=OUT / "mobil-rapor.png"); c.close()
 
     c, pg = ac(br, 390, 844, True, {**temel, "masa-ajandasi-gorunum": "month"})
     pg.click("#themeBtn"); pg.wait_for_timeout(300)
