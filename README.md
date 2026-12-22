@@ -20,7 +20,10 @@ Spiralli masa takvimi görünümünde, tek dosyalık bir günlük ajanda. Her g�
 
 - **Ay / Hafta / Gün / Yıl** görünümleri. Ay kutularında maddelerin başı küçük yazıyla görünür.
 - Plan maddesi işaretlenince "plandan" etiketiyle Yapabildiklerim'e geçer; plansız işler de eklenebilir.
-- **Saatler:** her gün için 06–24 (istenirse gece saatleri de) saat kutucukları; çalıştığın saatleri tıklayarak ya da sürükleyerek işaretle, toplam saat ay ve hafta görünümünde de görünür.
+- **Kronometre:** günün toplam çalışma süresi (saat + dakika); ay ve hafta görünümünde de görünür. İstenirse saat saat işaretleme kutucukları da açılır.
+- **Soru çözümü:** bölümler (örn. Patoloji SST) ve altında konu konu yanlış / boş / doğru sayıları; her bölümün süresi ayrıca yazılır, toplamlar kendiliğinden hesaplanır.
+- **Denemeler:** alt alta deneme eklenir; yanlış / boş / doğru girilince net hesaplanır (4 yanlış 1 doğruyu götürür).
+- **Gün sonu raporu:** kronometre, sorular, denemeler ve günün notu mesaja hazır metin olarak toplanır; tek dokunuşla kopyala ya da paylaş.
 - **Ertele:** yapılmayan bir işi (ya da tek dokunuşla kalan hepsini) yarına aktarma; iş bugün "yarına ertelendi" diye soluk görünür, yapıldı sayılmaz, **Geri al** ile vazgeçilir. **Yarın devam** ile bir işi bugün yapıldı sayıp yarının planına da ekleme; günün notu.
 - **Ay sayfasına serbest not:** başlığın altına klavyeyle yazılan ay notu, ve **Kalem** moduyla takvimin üstüne ya da alttaki serbest alana elle yazma (bu alana klavyeyle de yazılabilir) (tablette kalemle, telefonda parmakla). Her ay kendi sayfası gibi: aya geçince yazılar o ayda kalır, dönünce geri gelir.
 - **Özel günler:** resmî tatiller, Ramazan ve Kurban Bayramı, kandiller, Ramazan başlangıcı, Kadir Gecesi, Anneler Günü vb. Dinî günler tarayıcının hicri takviminden (Umm al-Qura) hesaplanır; 2026–2027 Diyanet takvimiyle karşılaştırıldı.
