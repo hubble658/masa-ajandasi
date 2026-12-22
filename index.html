@@ -282,6 +282,9 @@ textarea{width:100%;min-height:120px;resize:vertical;border:0;color:inherit;font
 .dayv .meter i{display:block;height:100%;background:var(--ok)}
 
 .krono{display:flex;align-items:center;gap:8px;padding:6px 0 2px}
+.krono.otom .st{visibility:hidden}
+.krono.otom input{background:var(--sel);border-color:transparent;cursor:default}
+.krOto{font-size:12.5px;color:var(--muted);margin-top:-4px}
 .krono .kl{color:var(--muted);font-size:13px;margin-right:10px}
 .spin{display:flex;flex-direction:column;align-items:center;gap:3px}
 .spin input{width:64px;height:46px;border:1.5px solid var(--grid);border-radius:9px;background:var(--paper);color:var(--ink);font:inherit;font-size:24px;font-weight:600;text-align:center;padding:0;font-variant-numeric:tabular-nums}
@@ -414,10 +417,11 @@ textarea{width:100%;min-height:120px;resize:vertical;border:0;color:inherit;font
         <button type="submit" aria-label="Plana ekle">+</button></form>
 
       <div class="sec-h"><h2>Kronometre</h2><span class="cnt" id="krHint"></span><button class="act" id="hrToggle" type="button"></button></div>
-      <div class="krono">
+      <div class="krono" id="krBox">
         <div class="spin"><button type="button" class="st" data-f="s" data-d="1" aria-label="Saati artır"></button><input id="krS" inputmode="numeric" maxlength="2" placeholder="0" aria-label="Kronometre saat"><button type="button" class="st" data-f="s" data-d="-1" aria-label="Saati azalt"></button></div><span class="kl">sa</span>
         <div class="spin"><button type="button" class="st" data-f="d" data-d="1" aria-label="Dakikayı 5 artır"></button><input id="krD" inputmode="numeric" maxlength="2" placeholder="0" aria-label="Kronometre dakika"><button type="button" class="st" data-f="d" data-d="-1" aria-label="Dakikayı 5 azalt"></button></div><span class="kl">dk</span>
       </div>
+      <div class="krOto" id="krOto" hidden></div>
       <div id="hourWrap" hidden>
         <div class="hours" id="hours" role="group" aria-label="Çalıştığın saatler"></div>
         <div class="hrfoot"><span class="cnt" id="hrCnt"></span><button class="act" id="hrNight" type="button"></button></div>
@@ -482,6 +486,8 @@ const blank=()=>({plan:[],did:[],note:"",saat:[]});
 const get=k=>days[k]||blank();
 const sayi=v=>{const n=parseInt(String(v==null?"":v).replace(/\D/g,""),10);return Number.isFinite(n)?n:null};
 const fmtS=m=>{if(!m)return"";const h=Math.floor(m/60),dk=m%60;return h?(dk?h+"'"+pad(dk)+'"':h+"'"):dk+'"'};
+const sureTop=data=>[...(data.soru||[]),...(data.calisma||[]),...(data.deneme||[])].reduce((a,x)=>a+(x.sure||0),0);
+const kr=data=>data?(sureTop(data)||data.krono||0):0;
 const satirTop=r=>(r.y||0)+(r.b||0)+(r.d||0);
 const netOf=r=>(r.d||0)-(r.y||0)/4;
 const fmtNet=n=>(Math.round(n*100)/100).toLocaleString("tr-TR",{maximumFractionDigits:2});
@@ -531,7 +537,7 @@ function renderWeek(){
     const h=mk("button","wdh");h.type="button";h.append(mk("b",null,d.getDate()),mk("span","lg",GUNLER[d.getDay()]),mk("span","sh",HB[(d.getDay()+6)%7][0]));
     const wev=ozel(d);
     const tot=aktif(data.plan).length,dn=aktif(data.plan).filter(p=>p.done).length;pd+=dn;pa+=tot;
-    const hs=(data.saat||[]).length,kr=data.krono?fmtS(data.krono):(hs?hs+"s":"");if(tot||kr)h.append(mk("em",null,[tot?dn+"/"+tot:"",kr].filter(Boolean).join(" · ")));
+    const hs=(data.saat||[]).length,kq=kr(data)?fmtS(kr(data)):(hs?hs+"s":"");if(tot||kq)h.append(mk("em",null,[tot?dn+"/"+tot:"",kq].filter(Boolean).join(" · ")));
     h.onclick=()=>{selectDay(d);openPanel()};col.append(h);if(wev.length)col.append(evChips(wev));
     data.plan.forEach(p=>{if(p.ertelendi){const r=mk("div","wi e");r.append(mk("span","c","→"),mk("span","t",p.text));col.append(r);return}
       const r=mk("div","wi"+(p.done?" d":""));const c=mk("button","c","✓");c.type="button";
@@ -540,7 +546,7 @@ function renderWeek(){
     data.did.filter(x=>!x.from).forEach(x=>{const r=mk("div","wi x");r.append(mk("span","c","✓"),mk("span","t",x.text));r.querySelector(".c").style.borderColor="transparent";r.querySelector(".c").style.color="var(--ok)";col.append(r)});
     const a=mk("button","wadd",haftaDuzen==="yatay"&&window.innerWidth<760?"+":"+ Ekle");a.setAttribute("aria-label","Bu güne ekle");a.type="button";a.onclick=()=>{selectDay(d);openPanel();setTimeout(()=>$("planInput").focus(),260)};col.append(a);
     w.append(col)}
-  let wk=0;for(let i=0;i<7;i++)wk+=get(key(addDays(s,i))).krono||0;
+  let wk=0;for(let i=0;i<7;i++)wk+=kr(get(key(addDays(s,i))));
   $("mSum").textContent=isoWeek(s)+". hafta"+(wk?" · kronometre "+fmtS(wk):"")+(pa?" · "+pd+"/"+pa+" plan tamam":"");
 }
 function renderDayView(){
@@ -550,7 +556,7 @@ function renderDayView(){
   v.append(mk("div","dm",AYLAR[d.getMonth()]),mk("div","dn",d.getDate()),mk("div","dw",GUNLER[d.getDay()]));
   const dev=ozel(d);if(dev.length){const ch=evChips(dev);ch.style.justifyContent="center";v.append(ch)}
   const tot=aktif(data.plan).length,dn=aktif(data.plan).filter(p=>p.done).length,ex=data.did.filter(x=>!x.from).length;
-  const hs2=(data.saat||[]).length;v.append(mk("div","ds",(tot?dn+"/"+tot+" plan tamam":"Plan yok")+(ex?" · +"+ex+" ekstra":"")+(data.krono?" · kronometre "+fmtS(data.krono):hs2?" · "+hs2+" saat çalışma":"")+(soruTop(data)?" · "+soruTop(data)+" soru":"")+((data.deneme||[]).length?" · "+data.deneme.length+" deneme":"")));
+  const hs2=(data.saat||[]).length;v.append(mk("div","ds",(tot?dn+"/"+tot+" plan tamam":"Plan yok")+(ex?" · +"+ex+" ekstra":"")+(kr(data)?" · kronometre "+fmtS(kr(data)):hs2?" · "+hs2+" saat çalışma":"")+(soruTop(data)?" · "+soruTop(data)+" soru":"")+((data.deneme||[]).length?" · "+data.deneme.length+" deneme":"")));
   const m=mk("div","meter"),f=mk("i");f.style.width=tot?Math.round(dn/tot*100)+"%":"0%";m.append(f);v.append(m);
   $("mSum").textContent=isoWeek(d)+". hafta · yılın "+(Math.round((d-new Date(d.getFullYear(),0,1))/864e5)+1)+". günü";
 }
@@ -581,14 +587,14 @@ function renderMonth(){
       const evs=ozel(d);if(evs.some(e=>e.tatil))c.classList.add("hol");
       evs.slice(0,1).forEach(e=>c.append(mk("span","ev"+evCls(e),e.kisa)));
       if(evs.length)c.setAttribute("aria-label",c.getAttribute("aria-label")+", "+evs.map(e=>e.ad).join(", "));
-      if(data&&data.krono&&!(data.saat&&data.saat.length)){c.append(mk("span","hrs",fmtS(data.krono)));c.setAttribute("aria-label",c.getAttribute("aria-label")+", kronometre "+fmtS(data.krono))}
-      if(data&&data.saat&&data.saat.length){const ss=new Set(data.saat);c.append(mk("span","hrs",data.krono?fmtS(data.krono):data.saat.length+"s"));
+      if(data&&kr(data)&&!(data.saat&&data.saat.length)){c.append(mk("span","hrs",fmtS(kr(data))));c.setAttribute("aria-label",c.getAttribute("aria-label")+", kronometre "+fmtS(kr(data)))}
+      if(data&&data.saat&&data.saat.length){const ss=new Set(data.saat);c.append(mk("span","hrs",kr(data)?fmtS(kr(data)):data.saat.length+"s"));
         const st=mk("span","hstrip");st.setAttribute("aria-hidden","true");const h0=data.saat.some(h=>h<6)?0:6;for(let h=h0;h<24;h++)st.append(mk("i",ss.has(h)?"on":""));c.append(st);c.classList.add("hasstrip");
         c.setAttribute("aria-label",c.getAttribute("aria-label")+", "+data.saat.length+" saat çalışma")}
       if(data){
         if(inM){pAll+=aktif(data.plan).length;pDone+=aktif(data.plan).filter(p=>p.done).length}
         const lines=[...data.plan.map(p=>({t:(p.ertelendi?"→ ":"")+p.text,c:p.ertelendi?"e":p.done?"d":""})),...data.did.filter(x=>!x.from).map(x=>({t:(narrowCell()?"":"✓ ")+x.text,c:"x"}))];
-        const max=(evs.length?2:3)-(narrowCell()&&(data.krono||(data.saat&&data.saat.length))?1:0);lines.slice(0,max).forEach(l=>c.append(mk("span","ln"+(l.c?" "+l.c:""),l.t)));
+        const max=(evs.length?2:3)-(narrowCell()&&(kr(data)||(data.saat&&data.saat.length))?1:0);lines.slice(0,max).forEach(l=>c.append(mk("span","ln"+(l.c?" "+l.c:""),l.t)));
         if(lines.length>max)c.append(mk("span","ln more","+"+(lines.length-max)+" daha"));
         const pips=mk("span","pips");
         data.plan.slice(0,6).forEach(p=>pips.append(mk("i",p.done?"d":"")));
@@ -599,7 +605,7 @@ function renderMonth(){
       g.append(c);
     }
   }
-  let ak=0;for(let i=1;i<=last.getDate();i++)ak+=get(key(new Date(view.getFullYear(),view.getMonth(),i))).krono||0;
+  let ak=0;for(let i=1;i<=last.getDate();i++)ak+=kr(get(key(new Date(view.getFullYear(),view.getMonth(),i))));
   $("mSum").textContent=[ak?"Bu ay kronometre "+fmtS(ak):"",pAll?(ak?"":"Bu ay ")+pDone+"/"+pAll+" plan tamam":""].filter(Boolean).join(" · ");
   const an=$("ayNot");if(document.activeElement!==an){an.value=getAy(ayKey(view)).not;}growNot();
   const al=$("ayAlt");if(document.activeElement!==al){al.value=getAy(ayKey(view)).alt||"";}growAlt();
@@ -929,8 +935,10 @@ function durInput(val,label,onSet,lab){const w=mk("div","dsure");w.append(mk("sp
 function numInput(val,label,onSet){const i=mk("input","num");i.inputMode="numeric";i.maxLength=4;i.setAttribute("aria-label",label);
   if(val!=null)i.value=val;i.oninput=()=>onSet(sayi(i.value));return i}
 function renderKrono(k,data){
-  const s=$("krS"),dk=$("krD"),m=data.krono||0;
-  if(document.activeElement!==s&&document.activeElement!==dk){s.value=m?Math.floor(m/60)||"":"";dk.value=m?m%60||"":""}
+  const otom=sureTop(data)>0,s=$("krS"),dk=$("krD"),m=otom?sureTop(data):(data.krono||0);
+  s.readOnly=dk.readOnly=otom;$("krBox").classList.toggle("otom",otom);
+  $("krOto").hidden=!otom;$("krOto").textContent="Bölüm sürelerinin toplamı";
+  if(otom||(document.activeElement!==s&&document.activeElement!==dk)){s.value=m?Math.floor(m/60)||"":"";dk.value=m?m%60||"":""}
   document.querySelectorAll('.krono .st[data-d="-1"]').forEach(b=>{b.disabled=b.dataset.f==="s"?m<60:!m});document.querySelectorAll('.krono .st[data-d="1"]').forEach(b=>{b.disabled=m>=KR_MAX});
   const bt=(data.soru||[]).reduce((a,b)=>a+(b.sure||0),0)+(data.deneme||[]).reduce((a,b)=>a+(b.sure||0),0);
   $("krHint").textContent="";
@@ -938,10 +946,10 @@ function renderKrono(k,data){
   const t=$("hrToggle");t.hidden=has;t.textContent=open?"Saatleri gizle":"Saat saat işaretle";
 }
 const KR_MAX=24*60;
-function setKrono(){let h=Math.min(sayi($("krS").value)||0,24),m=Math.min(sayi($("krD").value)||0,59);
+function setKrono(){if(sureTop(get(key(sel))))return;let h=Math.min(sayi($("krS").value)||0,24),m=Math.min(sayi($("krD").value)||0,59);
   if(sayi($("krD").value)>59)$("krD").value=59;if(sayi($("krS").value)>24)$("krS").value=24;
   const v=Math.min(h*60+m,KR_MAX);mutate(key(sel),d=>{if(v)d.krono=v;else delete d.krono},700)}
-function krStep(f,dir){const k=key(sel);let t=get(k).krono||0;
+function krStep(f,dir){const k=key(sel);if(sureTop(get(k))){krDur();return}let t=get(k).krono||0;
   if(f==="s"){if(dir<0&&t<60){krDur();return}t+=60*dir}else t=dir>0?Math.floor(t/5)*5+5:Math.ceil(t/5)*5-5;
   t=Math.max(0,Math.min(KR_MAX,t));if(t===(get(k).krono||0)){krDur();return}
   if(document.activeElement&&document.activeElement.closest(".krono"))document.activeElement.blur();
@@ -1041,7 +1049,7 @@ $("denAdd").onclick=()=>{const k=key(sel),id=uid();mutate(k,d=>{(d.deneme=d.dene
 const ybd=r=>"("+satirTop(r)+") "+(r.y||0)+"y "+(r.b||0)+"b "+(r.d||0)+"d";
 function raporMetni(d,data){
   const L=[pad(d.getDate())+"."+pad(d.getMonth()+1)+"."+d.getFullYear()];
-  if(data.krono)L.push("Kronometre "+fmtS(data.krono));
+  if(kr(data))L.push("Kronometre "+fmtS(kr(data)));
   let ilk=true;const ayir=()=>{if(!ilk)L.push("");ilk=false};
   (data.soru||[]).forEach(b=>{const rs=(b.satir||[]).filter(r=>satirTop(r)||(r.konu||"").trim());if(!rs.length&&!(b.ad||"").trim())return;
     const ad=(b.ad||"").trim()||"Soru",su=b.sure?" ("+fmtS(b.sure)+")":"";ayir();
