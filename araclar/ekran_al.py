@@ -42,7 +42,8 @@ ORNEK = {
     "2026-11-29": gun([("Haftalık plan", True), ("Ders çalış", True), ("Çamaşır", False), ("Kitap 20 sayfa", False)],
                       ["Annemi aradım"], "Sakin bir pazar. Yarın erken başla.",
                       krono=560, soru=SORU, deneme=DENEME,
-                      calisma=[{"id": "c1", "ad": "Karbonhidrat metabolizması bitti, 31. sayfadayım", "sure": 305}]),
+                      calisma=[{"id": "c1", "ders": "Biyokimya", "ad": "karbonhidrat bitti, 31. sayfadayım", "sure": 125},
+                               {"id": "c2", "ders": "Fizyo", "ad": "kardiyo + gis", "vn": 9, "vs": 520, "sure": 330}]),
     "2026-11-30": gun([("Proje teslimi", False), ("Spor", False)]),
     "2026-12-01": gun([("Yeni ay planı", False)]),
 }
