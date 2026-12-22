@@ -345,6 +345,7 @@ textarea{width:100%;min-height:120px;resize:vertical;border:0;color:inherit;font
 .blk-f .addk{margin-left:auto;font-size:13px;font-weight:600;color:var(--navy);padding:4px 0}
 .addrow{justify-self:start;font-size:13.5px;font-weight:600;color:var(--navy);padding:8px 12px;border:1px dashed var(--grid);border-radius:8px}
 .addrow:hover,.cont:hover{background:var(--sel)}
+.rapor b{font-weight:700;font-size:15px}
 .rapor{margin:4px 0 0;padding:10px 12px;border-radius:10px;background:var(--sel);font-family:var(--f-body);font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text}
 .status{font-size:12px;color:var(--muted);text-align:center;padding-top:8px}
 .status.warn{color:#c8312b}
@@ -1067,14 +1068,17 @@ function raporMetni(d,data){
   return L.join("\n");
 }
 let raporSon="";
-function renderRapor(d,data){raporSon=raporMetni(d,data);$("rapor").textContent=raporSon}
+// Kopyalanan metinde tarih *…* içinde: WhatsApp'ta kalın görünür. Önizlemede doğrudan kalın.
+const kalinTarih=t=>t.replace(/^([^\n]+)/,"*$1*");
+function renderRapor(d,data){const t=raporMetni(d,data);raporSon=kalinTarih(t);const r=$("rapor"),i=t.indexOf("\n");
+  r.textContent="";r.append(mk("b",null,i<0?t:t.slice(0,i)));if(i>=0)r.append(t.slice(i))}
 $("rapPaylas").hidden=!navigator.share;
 $("rapPaylas").onclick=async()=>{try{await navigator.share({text:raporSon})}catch(e){}};
 async function kopyala(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}
   try{const ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:0;left:0;opacity:0;height:1px";document.body.append(ta);ta.select();const ok=document.execCommand("copy");ta.remove();return ok}catch(e){return false}}
 $("rapKopya").onclick=async()=>{const ok=await kopyala(raporSon);setStatus(ok?"Rapor kopyalandı.":"Kopyalanamadı; rapor metnine uzun basıp seçebilirsin.",!ok)};
 $("rapHafta").onclick=async()=>{const s0=weekStart(sel),parts=[];
-  for(let i=0;i<7;i++){const d=addDays(s0,i),t=raporMetni(d,get(key(d)));if(t.includes("\n"))parts.push(t)}
+  for(let i=0;i<7;i++){const d=addDays(s0,i),t=raporMetni(d,get(key(d)));if(t.includes("\n"))parts.push(kalinTarih(t))}
   if(!parts.length){setStatus("Bu hafta henüz rapor yok.");return}
   const ok=await kopyala(parts.join("\n\n"));setStatus(ok?parts.length+" günün raporu kopyalandı.":"Kopyalanamadı.",!ok)};
 function textInput(v,onChange){const i=mk("input","txt");i.value=v;i.setAttribute("aria-label","Metni düzenle");
