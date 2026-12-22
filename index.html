@@ -122,6 +122,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 body.noscroll{overflow:hidden}
 .year12{margin-top:2px}
 .aynot{display:block;width:100%;resize:none;overflow:hidden;border:0;background:repeating-linear-gradient(to bottom,transparent 0,transparent 25px,var(--grid) 25px,var(--grid) 26px);background-attachment:local;line-height:26px;min-height:52px;padding:0 4px;margin:0 0 10px;color:var(--pen-mavi);font-family:var(--f-body);font-size:15px;font-style:italic}
+.soz{margin:2px 2px 6px;min-height:calc(2 * 1.4em + 16px);font-size:14.5px;line-height:1.4;color:var(--ink)}
+@media (min-width:620px){.soz{min-height:0;margin-bottom:2px}}
+.soz-l{display:block;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--navy);margin-bottom:2px}
+#sozT{font-style:italic}
+#sozT::before{content:"“";color:var(--navy);font-weight:700;margin-right:1px}#sozT::after{content:"”";color:var(--navy);font-weight:700;margin-left:1px}
 .aynot::placeholder{color:var(--muted);font-style:italic}
 .inkpad{position:relative;min-height:130px;margin-top:10px;border:1px dashed var(--grid);border-radius:4px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 25px,var(--wk) 25px,var(--wk) 26px)}
 .inkpad textarea{display:block;width:100%;min-height:128px;resize:none;overflow:hidden;border:0;background:transparent;line-height:26px;padding:0 8px;color:var(--pen-mavi);font-family:var(--f-body);font-size:15px}
@@ -299,7 +304,11 @@ textarea{width:100%;min-height:120px;resize:vertical;border:0;color:inherit;font
 .blk{border:1px solid var(--grid);border-radius:10px;padding:6px 10px 8px}
 .blk-h{display:flex;align-items:center;gap:8px}
 .blk-h .bad{flex:1;min-width:0;border:0;border-bottom:1.5px solid transparent;background:transparent;color:inherit;font:inherit;font-weight:600;padding:8px 0}
-.blk-h .dur input{width:32px;height:30px;font-size:15px}
+.dsure{display:flex;align-items:center;gap:6px;padding:2px 0 4px}
+.dsure .dl{font-size:12.5px;color:var(--muted)}.dsure .dl:first-child{min-width:34px}
+.dsure .dl+.spin{margin-left:4px}
+.spin.sm{gap:2px}.spin.sm input{width:46px;height:34px;font-size:16px;border-radius:7px}
+.spin.sm .st{width:46px;height:22px;font-size:10px;border-radius:6px}
 .blk-h .del{width:30px;height:30px}
 .scols,.srow{display:grid;grid-template-columns:minmax(0,1fr) 40px 40px 40px 40px 22px;gap:4px;align-items:center}
 .srow{padding:3px 0}
@@ -340,7 +349,8 @@ textarea{width:100%;min-height:120px;resize:vertical;border:0;color:inherit;font
         <button type="button" id="inkDone">Bitti</button>
       </div>
       <div class="head"><div class="mname" id="mName"></div><div class="year" id="mYear"></div></div>
-      <textarea id="ayNot" class="aynot" rows="2" aria-label="Bu ayın notu" placeholder="Bu aya not: bir söz, hedef ya da hatırlatma…"></textarea>
+      <p class="soz" id="soz"><span class="soz-l">Günün sözü</span><span id="sozT"></span></p>
+      <textarea id="ayNot" class="aynot" rows="2" aria-label="Bu ayın notu" placeholder="Bu aya not: hedef ya da hatırlatma…"></textarea>
       <div class="navrow">
         <button type="button" class="arw" id="mPrev" aria-label="Geri">‹</button>
         <button type="button" id="todayBtn">Bugün</button>
@@ -412,7 +422,7 @@ textarea{width:100%;min-height:120px;resize:vertical;border:0;color:inherit;font
         <button type="submit" aria-label="Yapılanlara ekle">+</button></form>
 
       <div class="sec-h"><h2>Günün notu</h2></div>
-      <textarea id="note" placeholder="Nasıl geçti? Ne öğrendin?"></textarea>
+      <textarea id="note" aria-label="Günün notu"></textarea>
 
       <div class="sec-h"><h2>Gün sonu raporu</h2><button class="act" id="rapPaylas" type="button" hidden>Paylaş</button><button class="act" id="rapKopya" type="button">Kopyala</button></div>
       <pre class="rapor" id="rapor"></pre>
@@ -474,8 +484,12 @@ function setStatus(t,warn){const s=$("status");s.textContent=t;s.classList.toggl
 
 /* ---------- takvim ---------- */
 function render(keepLists){applyAccent();renderMain();renderPanel(keepLists)}
+const SOZ_ARALIK=["Bugün attığın küçük adım, yarının büyük farkıdır.", "Damlaya damlaya göl olur.", "Başlamak için mükemmel olmayı bekleme; başla ki mükemmelleşesin.", "Her çözdüğün soru seni hedefe bir adım daha yaklaştırır.", "Yorulduğunda dinlen, ama vazgeçme.", "Disiplin, motivasyonun bittiği yerde seni taşır.", "Bugünün emeği, yarının özgüvenidir.", "Zor günler geçer; kazandığın alışkanlıklar kalır.", "Yavaş ilerlemek, hiç ilerlememekten iyidir.", "Her yanlış, öğrenmenin en kısa yoludur.", "Sabır acıdır, meyvesi tatlıdır.", "Hedefini her gün bir kez hatırla; yol kendini gösterir.", "Neye odaklanırsan o büyür.", "Kendini başkalarıyla değil, dünkü hâlinle kıyasla.", "Bugün zor gelen, yarın alışkanlık olur.", "Her gün biraz, ara sıra çoktan daha güçlüdür.", "Emek kaybolmaz; sadece zamanını bekler.", "İşleyen demir ışıldar.", "Bir sayfa daha, bir soru daha: fark buradan doğar.", "Bu yolu sen seçtin; sonuna da sen varacaksın.", "En uzun gece bile sabaha çıkar.", "Günler uzamaya başladı; sen de biraz daha ileri git.", "Yanlışlarını say, ama doğrularını da unutma.", "Mola vermek yoldan çıkmak değildir.", "Planını yap, sonra planına güven.", "Bir işi bitirmenin en iyi yolu ona başlamaktır.", "Küçük zaferleri de kutla; büyükleri onlardan yapılır.", "Ne kadar yavaş gittiğin değil, durmaman önemli.", "Bugün yaptığın tekrar, sınavda hatırladığın cevaptır.", "Yılı güçlü bitir; yeni yıl seni hazır bulsun.", "Geride kalan yıla teşekkür et, önündekine hazırlan."];
+const SOZ_OCAK=["Yeni yıl boş bir sayfa: ilk satırı bugün yaz.", "Büyük hedefler, sıradan günlerin toplamıdır.", "Bugün ektiğini yarın biçersin.", "Her sabah yeniden başlamak için bir fırsattır.", "Düşmek ayıp değil, kalkmamak ayıp.", "Seni yorgunluktan çok dağınıklık yorar; tek bir işe odaklan.", "Bilgi tekrarla kalıcı olur.", "Sınav bir gün, hazırlık her gün.", "Mükemmel gün yoktur; yeterince iyi gün vardır.", "Bugün kendine bir söz ver ve o sözü tut.", "Kolay olsaydı herkes yapardı; sen zoru seçtin.", "Her “bir tane daha” seni hedefe yaklaştırır.", "Kararlılık çoğu zaman yeteneğin önüne geçer.", "Bir konuyu anlamak, on soruyu ezberlemekten değerlidir.", "Ayın yarısı geride kaldı; temponu koru.", "Kendine nazik ol; uzun yolda en çok kendine ihtiyacın var.", "Bugünkü yorgunluk, yarınki gururdur.", "Erken kalkan yol alır.", "Eksiklerini bilmek, onları kapatmanın yarısıdır.", "Her gün biraz daha iyi: tek kural bu.", "Dinlenmiş bir zihin, yorgun bir zihinden hızlı öğrenir.", "Hedefe giden yol, bir sonraki küçük adımdan geçer.", "Vazgeçmek istediğin an, çoğu zaman ilerlemenin başladığı andır.", "Kendi hızında git, ama yolda kal.", "Emeğine güven; sonuç onu takip eder.", "Sessizce çalış, bırak başarın ses getirsin.", "Bir alışkanlık, bin motivasyondan güçlüdür.", "Zorlanıyorsan gelişiyorsun demektir.", "Bugün iyi bir gün olmasa da iyi bir saat olabilir.", "Ne ekersen onu biçersin.", "Bir ayı daha tamamladın; kendinle gurur duy ve devam et."];
+function gununSozu(d){const g=d.getDate()-1;if(d.getMonth()===11)return SOZ_ARALIK[g];if(d.getMonth()===0)return SOZ_OCAK[g];
+  const all=SOZ_ARALIK.concat(SOZ_OCAK),n=Math.round((d-new Date(d.getFullYear(),0,1))/864e5);return all[n%all.length]}
 function renderMain(){
-  applyAccent();
+  applyAccent();$("sozT").textContent=gununSozu(sel);
   document.body.classList.toggle("v-day",mode==="day");
   document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===mode)));
   $("grid").hidden=mode!=="month";$("wkv").hidden=mode!=="week";$("dayv").hidden=mode!=="day";$("yearv").hidden=mode!=="year";
@@ -868,12 +882,27 @@ $("hours").addEventListener("keydown",e=>{const b=e.target.closest(".hr");if(b&&
 $("hrNight").onclick=()=>{showNight=!showNight;renderHours(key(sel),get(key(sel)))};
 /* ---------- kronometre / soru / deneme / rapor ---------- */
 let showHours=false;
-const odakta=box=>{const a=document.activeElement;return a&&a.tagName==="INPUT"&&box.contains(a)};
-function durInput(val,label,onSet){const w=mk("span","dur");const h=mk("input"),m=mk("input");
-  [h,m].forEach((i,j)=>{i.inputMode="numeric";i.maxLength=j?2:2;i.placeholder="0";i.setAttribute("aria-label",label+(j?" dakika":" saat"))});
-  if(val){h.value=Math.floor(val/60)||"";m.value=val%60||""}
-  const f=()=>onSet((sayi(h.value)||0)*60+(sayi(m.value)||0));h.oninput=f;m.oninput=f;
-  w.append(h,mk("span",null,"sa"),m,mk("span",null,"dk"));return w}
+const odakta=box=>{const a=document.activeElement;return !!box.dataset.spin||(a&&a.tagName==="INPUT"&&box.contains(a))};
+let spinDur=null;window.addEventListener("pointerup",()=>{if(spinDur)spinDur()});window.addEventListener("blur",()=>{if(spinDur)spinDur()});
+function durInput(val,label,onSet){const w=mk("div","dsure");w.append(mk("span","dl","Süre"));
+  const h=mk("input"),m=mk("input"),bt=[];
+  const get=()=>Math.min((sayi(h.value)||0)*60+(sayi(m.value)||0),KR_MAX);
+  const upd=()=>{const t=get();bt.forEach(b=>{b.disabled=b.dataset.d==="1"?t>=KR_MAX:b.dataset.f==="s"?t<60:!t})};
+  const show=t=>{h.value=Math.floor(t/60)||"";m.value=t%60||"";upd()};
+  const step=(f,dir)=>{let t=get();if(f==="s"){if(dir<0&&t<60)return false;t+=60*dir}else t=dir>0?Math.floor(t/5)*5+5:Math.ceil(t/5)*5-5;
+    t=Math.max(0,Math.min(KR_MAX,t));if(t===get())return false;show(t);onSet(t);return true};
+  [[h,"s","sa"],[m,"d","dk"]].forEach(([inp,f,u])=>{const sp=mk("div","spin sm");
+    inp.inputMode="numeric";inp.maxLength=2;inp.placeholder="0";inp.setAttribute("aria-label",label+(f==="s"?" saat":" dakika"));
+    inp.oninput=()=>{if(f==="d"&&sayi(inp.value)>59)inp.value=59;if(f==="s"&&sayi(inp.value)>24)inp.value=24;upd();onSet(get())};
+    const mkb=(dir)=>{const b=mk("button","st",dir>0?"▲":"▼");b.type="button";b.dataset.f=f;b.dataset.d=dir;
+      b.setAttribute("aria-label",(f==="s"?"Saati ":"Dakikayı 5 ")+(dir>0?"artır":"azalt"));bt.push(b);
+      b.addEventListener("pointerdown",e=>{e.preventDefault();if(spinDur)spinDur();const box=w.closest(".blks");if(box)box.dataset.spin="1";
+        let t1=0,iv=0;spinDur=()=>{clearTimeout(t1);clearInterval(iv);spinDur=null;if(box)delete box.dataset.spin};
+        if(!step(f,dir)){spinDur();return}t1=setTimeout(()=>{iv=setInterval(()=>{if(!step(f,dir)&&spinDur)spinDur()},110)},420)});
+      b.addEventListener("pointerleave",()=>{if(spinDur)spinDur()});
+      b.addEventListener("click",e=>{if(e.detail===0)step(f,dir)});return b};
+    sp.append(mkb(1),inp,mkb(-1));w.append(sp,mk("span","dl",u))});
+  if(val)show(val);else upd();return w}
 function numInput(val,label,onSet){const i=mk("input","num");i.inputMode="numeric";i.maxLength=4;i.setAttribute("aria-label",label);
   if(val!=null)i.value=val;i.oninput=()=>onSet(sayi(i.value));return i}
 function renderKrono(k,data){
@@ -915,10 +944,9 @@ function renderSoru(k,data){
   list.forEach(b=>{const el=mk("div","blk");el.dataset.id=b.id;
     const h=mk("div","blk-h"),ad=mk("input","bad");ad.placeholder="Bölüm adı";ad.value=b.ad||"";ad.setAttribute("aria-label","Bölüm adı");
     ad.oninput=()=>up(b.id,x=>{x.ad=ad.value});
-    h.append(ad,durInput(b.sure,"Bölüm süresi",v=>up(b.id,x=>{if(v)x.sure=v;else delete x.sure})),
-      delBtn(()=>{if((soruOzet(b).n||b.ad)&&!confirm("“"+(b.ad||"Bölüm")+"” silinsin mi?"))return;mutate(k,d=>{d.soru=(d.soru||[]).filter(x=>x.id!==b.id)})}));
+    h.append(ad,delBtn(()=>{if((soruOzet(b).n||b.ad)&&!confirm("“"+(b.ad||"Bölüm")+"” silinsin mi?"))return;mutate(k,d=>{d.soru=(d.soru||[]).filter(x=>x.id!==b.id)})}));
     const c=mk("div","scols");[["Konu"],["Yanlış","cy"],["Boş","cb"],["Doğru","cd"],["Toplam"],[""]].forEach(([t,cl])=>c.append(mk("span",cl,t)));
-    el.append(h,c);
+    el.append(h,durInput(b.sure,"Bölüm süresi",v=>up(b.id,x=>{if(v)x.sure=v;else delete x.sure})),c);
     (b.satir||[]).forEach(r=>{const row=mk("div","srow");row.dataset.r=r.id;
       const ur=(fn)=>up(b.id,x=>{const q=(x.satir||[]).find(z=>z.id===r.id);if(q)fn(q)});
       const kn=mk("input","konu");kn.placeholder="Konu";kn.value=r.konu||"";kn.setAttribute("aria-label","Konu");kn.oninput=()=>ur(q=>{q.konu=kn.value});
@@ -943,13 +971,12 @@ function renderDeneme(k,data){
   list.forEach((t,i)=>{const el=mk("div","blk den");el.dataset.id=t.id;
     const h=mk("div","blk-h"),ad=mk("input","bad");ad.placeholder="Deneme "+(i+1);ad.value=t.ad||"";ad.setAttribute("aria-label","Deneme adı");
     ad.oninput=()=>up(t.id,x=>{x.ad=ad.value});
-    h.append(ad,durInput(t.sure,"Deneme süresi",v=>up(t.id,x=>{if(v)x.sure=v;else delete x.sure})),
-      delBtn(()=>{if(satirTop(t)&&!confirm("“"+(t.ad||"Deneme "+(i+1))+"” silinsin mi?"))return;mutate(k,d=>{d.deneme=(d.deneme||[]).filter(x=>x.id!==t.id)})}));
+    h.append(ad,delBtn(()=>{if(satirTop(t)&&!confirm("“"+(t.ad||"Deneme "+(i+1))+"” silinsin mi?"))return;mutate(k,d=>{d.deneme=(d.deneme||[]).filter(x=>x.id!==t.id)})}));
     const c=mk("div","scols");[[""],["Yanlış","cy"],["Boş","cb"],["Doğru","cd"],["Net"]].forEach(([t,cl])=>c.append(mk("span",cl,t)));
     const row=mk("div","srow");row.append(mk("span","tot",satirTop(t)?satirTop(t)+" soru":""));
     [["y","yanlış"],["b","boş"],["d","doğru"]].forEach(([f,l])=>row.append(numInput(t[f],l,v=>up(t.id,x=>{if(v==null)delete x[f];else x[f]=v}))));
     row.append(mk("span","net",satirTop(t)?fmtNet(netOf(t)):"–"));
-    el.append(h,c,row);box.append(el)});
+    el.append(h,durInput(t.sure,"Deneme süresi",v=>up(t.id,x=>{if(v)x.sure=v;else delete x.sure})),c,row);box.append(el)});
 }
 $("denAdd").onclick=()=>{const k=key(sel),id=uid();mutate(k,d=>{(d.deneme=d.deneme||[]).push({id,ad:""})},300);
   setTimeout(()=>{const i=$("denBox").querySelector('[data-id="'+id+'"] .bad');if(i)i.focus()},30)};

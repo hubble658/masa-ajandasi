@@ -25,7 +25,8 @@ Spiralli masa takvimi görünümünde, tek dosyalık bir günlük ajanda. Her g�
 - **Ay / Hafta / Gün / Yıl** görünümleri. Ay kutularında maddelerin başı küçük yazıyla görünür.
 - Plan maddesi işaretlenince "plandan" etiketiyle Yapabildiklerim'e geçer; plansız işler de eklenebilir.
 - **Kronometre:** günün toplam çalışma süresi; yazarak ya da ▲▼ oklarla (saat 1, dakika 5 adım, basılı tutunca hızlı) ayarlanır; ay ve hafta görünümünde de görünür. İstenirse saat saat işaretleme kutucukları da açılır.
-- **Soru çözümü:** bölümler (örn. Patoloji SST) ve altında konu konu yanlış / boş / doğru sayıları; her bölümün süresi ayrıca yazılır, toplamlar kendiliğinden hesaplanır.
+- **Günün sözü:** ayın başlığının altında her gün için önceden belirlenmiş kısa bir motivasyon sözü (Aralık ve Ocak için gün gün liste).
+- **Soru çözümü:** bölümler (örn. Patoloji SST) ve altında konu konu yanlış / boş / doğru sayıları; her bölümün süresi ayrıca yazılır (▲▼ oklarla da), toplamlar kendiliğinden hesaplanır.
 - **Denemeler:** alt alta deneme eklenir; yanlış / boş / doğru girilince net hesaplanır (4 yanlış 1 doğruyu götürür).
 - **Gün sonu raporu:** kronometre, sorular, denemeler ve günün notu mesaja hazır metin olarak toplanır; tek dokunuşla kopyala ya da paylaş.
 - **Ertele:** yapılmayan bir işi (ya da tek dokunuşla kalan hepsini) yarına aktarma; iş bugün "yarına ertelendi" diye soluk görünür, yapıldı sayılmaz, **Geri al** ile vazgeçilir. **Yarın devam** ile bir işi bugün yapıldı sayıp yarının planına da ekleme; günün notu.
