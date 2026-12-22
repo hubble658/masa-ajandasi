@@ -762,7 +762,9 @@ cv.addEventListener("pointerup",endStroke);cv.addEventListener("pointercancel",e
 function paintInkBar(){document.querySelectorAll("#inkbar .pc").forEach(b=>b.setAttribute("aria-pressed",String(!eraser&&b.dataset.c===penColor)));
   $("inkWidth").setAttribute("aria-pressed",String(penWide));$("inkErase").setAttribute("aria-pressed",String(eraser));$("inkUndo").disabled=!undo.length}
 function setInk(on){inkOn=on;cv.classList.toggle("on",on);sheetEl().classList.toggle("inking",on);$("inkbar").hidden=!on;$("penBtn").setAttribute("aria-pressed",String(on));
-  if(on){$("ayNot").blur();$("ayAlt").blur();paintInkBar();requestAnimationFrame(resizeInk)}else{cur=null;curId=null}}
+  if(on){$("ayNot").blur();$("ayAlt").blur();paintInkBar()}else{cur=null;curId=null}requestAnimationFrame(resizeInk)}
+// Kalem çubuğu açılıp kapanınca ya da sayfa boyu değişince ızgara kayar: çizimi her seferinde yeniden yerleştir.
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>requestAnimationFrame(resizeInk));ro.observe(sheetEl());ro.observe($("grid"))}
 $("penBtn").onclick=()=>setInk(!inkOn);
 $("inkDone").onclick=()=>setInk(false);
 document.querySelectorAll("#inkbar .pc").forEach(b=>b.onclick=()=>{penColor=b.dataset.c;eraser=false;paintInkBar()});
