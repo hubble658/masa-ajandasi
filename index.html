@@ -1046,7 +1046,7 @@ function renderDeneme(k,data){
 }
 $("denAdd").onclick=()=>{const k=key(sel),id=uid();mutate(k,d=>{(d.deneme=d.deneme||[]).push({id,ad:""})},300);
   setTimeout(()=>{const i=$("denBox").querySelector('[data-id="'+id+'"] .bad');if(i)i.focus()},30)};
-const ybd=r=>"("+satirTop(r)+") "+(r.y||0)+"y "+(r.b||0)+"b "+(r.d||0)+"d";
+const ybd=r=>satirTop(r)+" soru >"+(r.y||0)+"y "+(r.b||0)+"b "+(r.d||0)+"d";
 function raporMetni(d,data){
   const L=[pad(d.getDate())+"."+pad(d.getMonth()+1)+"."+d.getFullYear()];
   if(kr(data))L.push("Kronometre "+fmtS(kr(data)));
