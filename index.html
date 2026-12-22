@@ -279,8 +279,11 @@ textarea{width:100%;min-height:120px;resize:vertical;border:0;color:inherit;font
 .krono{display:flex;gap:14px;padding:6px 0 2px}
 .dur{display:inline-flex;align-items:baseline;gap:3px;color:var(--muted);font-size:12px;white-space:nowrap}
 .dur input,.num{width:40px;border:0;border-bottom:1.5px solid var(--grid);background:transparent;color:var(--ink);font:inherit;font-size:16px;font-weight:600;text-align:center;padding:6px 0;font-variant-numeric:tabular-nums;border-radius:0}
-.krono .dur input{width:52px;font-size:22px}
-.dur input:focus,.num:focus,.blk-h .bad:focus,.srow .konu:focus{border-bottom-color:var(--navy);outline:none}
+.dur input,.num{border:1.5px solid var(--grid);border-radius:7px;background:var(--paper);height:34px;padding:0}
+.krono .dur input{width:56px;height:44px;font-size:22px}
+.dur input::placeholder,.num::placeholder{color:var(--muted);opacity:.45;font-weight:500}
+.dur input:focus,.num:focus{border-color:var(--navy);outline:none;box-shadow:0 0 0 2px var(--sel)}
+.blk-h .bad:focus,.srow .konu:focus{border-bottom-color:var(--navy);outline:none}
 .hrfoot{display:flex;align-items:baseline;gap:8px}.hrfoot .cnt{font-size:13px;color:var(--muted)}.hrfoot .act{margin-left:auto;font-size:13px;color:var(--navy);font-weight:600;padding:4px 0}
 .sec-h .act+.act{margin-left:14px}
 .blks{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
@@ -288,18 +291,20 @@ textarea{width:100%;min-height:120px;resize:vertical;border:0;color:inherit;font
 .blk{border:1px solid var(--grid);border-radius:10px;padding:6px 10px 8px}
 .blk-h{display:flex;align-items:center;gap:8px}
 .blk-h .bad{flex:1;min-width:0;border:0;border-bottom:1.5px solid transparent;background:transparent;color:inherit;font:inherit;font-weight:600;padding:8px 0}
-.blk-h .dur input{width:30px;font-size:15px}
+.blk-h .dur input{width:32px;height:30px;font-size:15px}
 .blk-h .del{width:30px;height:30px}
-.scols,.srow{display:grid;grid-template-columns:minmax(0,1fr) 38px 38px 38px 40px 26px;gap:4px;align-items:center}
-.scols{font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:4px}
+.scols,.srow{display:grid;grid-template-columns:minmax(0,1fr) 40px 40px 40px 40px 22px;gap:4px;align-items:center}
+.srow{padding:3px 0}
+.scols{font-size:11px;font-weight:600;color:var(--muted);padding-top:6px;letter-spacing:-.01em}
+.scols .cy{color:var(--hol)}.scols .cb{color:var(--muted)}.scols .cd{color:var(--ok)}
 .scols span{text-align:center}.scols span:first-child{text-align:left}
-.srow .num{width:100%;font-size:15px;padding:5px 0}
+.srow .num{width:100%;font-size:15px}
 .srow .konu{min-width:0;border:0;border-bottom:1.5px dashed var(--grid);background:transparent;color:inherit;font:inherit;padding:7px 0}
-.srow .sum{text-align:center;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-.srow .del{width:26px;height:26px;font-size:17px}
+.srow .sum,.den .srow .net{height:34px;line-height:34px;border-radius:7px;background:var(--sel);text-align:center;font-size:14px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.srow .del{width:22px;height:30px;font-size:17px}
 .den .scols,.den .srow{grid-template-columns:minmax(0,1fr) 38px 38px 38px 58px}
 .den .srow .tot{font-size:13px;color:var(--muted)}
-.den .srow .net{text-align:center;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;font-size:15px}
+.den .srow .net{color:var(--navy);font-weight:700;font-size:15px}
 .blk-f{display:flex;align-items:center;gap:8px;padding-top:6px;font-size:12.5px;color:var(--muted)}
 .blk-f b{color:inherit;font-weight:600}
 .blk-f .addk{margin-left:auto;font-size:13px;font-weight:600;color:var(--navy);padding:4px 0}
@@ -884,7 +889,7 @@ function renderSoru(k,data){
     ad.oninput=()=>up(b.id,x=>{x.ad=ad.value});
     h.append(ad,durInput(b.sure,"Bölüm süresi",v=>up(b.id,x=>{if(v)x.sure=v;else delete x.sure})),
       delBtn(()=>{if((soruOzet(b).n||b.ad)&&!confirm("“"+(b.ad||"Bölüm")+"” silinsin mi?"))return;mutate(k,d=>{d.soru=(d.soru||[]).filter(x=>x.id!==b.id)})}));
-    const c=mk("div","scols");["Konu","Y","B","D","Top.",""].forEach(t=>c.append(mk("span",null,t)));
+    const c=mk("div","scols");[["Konu"],["Yanlış","cy"],["Boş","cb"],["Doğru","cd"],["Toplam"],[""]].forEach(([t,cl])=>c.append(mk("span",cl,t)));
     el.append(h,c);
     (b.satir||[]).forEach(r=>{const row=mk("div","srow");row.dataset.r=r.id;
       const ur=(fn)=>up(b.id,x=>{const q=(x.satir||[]).find(z=>z.id===r.id);if(q)fn(q)});
@@ -912,7 +917,7 @@ function renderDeneme(k,data){
     ad.oninput=()=>up(t.id,x=>{x.ad=ad.value});
     h.append(ad,durInput(t.sure,"Deneme süresi",v=>up(t.id,x=>{if(v)x.sure=v;else delete x.sure})),
       delBtn(()=>{if(satirTop(t)&&!confirm("“"+(t.ad||"Deneme "+(i+1))+"” silinsin mi?"))return;mutate(k,d=>{d.deneme=(d.deneme||[]).filter(x=>x.id!==t.id)})}));
-    const c=mk("div","scols");["","Y","B","D","Net"].forEach(s2=>c.append(mk("span",null,s2)));
+    const c=mk("div","scols");[[""],["Yanlış","cy"],["Boş","cb"],["Doğru","cd"],["Net"]].forEach(([t,cl])=>c.append(mk("span",cl,t)));
     const row=mk("div","srow");row.append(mk("span","tot",satirTop(t)?satirTop(t)+" soru":""));
     [["y","yanlış"],["b","boş"],["d","doğru"]].forEach(([f,l])=>row.append(numInput(t[f],l,v=>up(t.id,x=>{if(v==null)delete x[f];else x[f]=v}))));
     row.append(mk("span","net",satirTop(t)?fmtNet(netOf(t)):"–"));
