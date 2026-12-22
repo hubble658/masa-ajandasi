@@ -314,6 +314,8 @@ textarea{width:100%;min-height:120px;resize:vertical;border:0;color:inherit;font
 .spin.sm .st{width:46px;height:22px;border-radius:6px}
 .spin.sm .st::before{width:6px;height:6px}
 .blk-h .del{width:30px;height:30px}
+.blk-h textarea.calt{min-height:0;margin:0;resize:none;overflow:hidden;background:none;line-height:1.35;font-size:16px;padding:8px 0;align-self:center}
+.blk.cal .blk-h{align-items:flex-start}.blk.cal .blk-h .del{margin-top:4px}
 .scols,.srow{display:grid;grid-template-columns:minmax(0,1fr) 40px 40px 40px 40px 22px;gap:4px;align-items:center}
 .srow{padding:3px 0}
 .scols{font-size:11px;font-weight:600;color:var(--muted);padding-top:6px;letter-spacing:-.01em}
@@ -415,6 +417,10 @@ textarea{width:100%;min-height:120px;resize:vertical;border:0;color:inherit;font
       <div class="sec-h"><h2>Soru çözümü</h2><span class="cnt" id="soruCnt"></span></div>
       <div id="soruBox" class="blks"></div>
       <button class="addrow" id="soruAdd" type="button">+ Bölüm ekle</button>
+
+      <div class="sec-h"><h2>Konu çalışması</h2><span class="cnt" id="calCnt"></span></div>
+      <div id="calBox" class="blks"></div>
+      <button class="addrow" id="calAdd" type="button">+ Konu çalışması ekle</button>
 
       <div class="sec-h"><h2>Denemeler</h2><span class="cnt" id="denCnt"></span></div>
       <div id="denBox" class="blks"></div>
@@ -835,7 +841,7 @@ function renderPanel(keepLists){
   const diff=Math.round((d-todayD())/864e5);
   const rel=diff===0?"Bugün":diff===1?"Yarın":diff===-1?"Dün":"";
   $("pSub").textContent=AYLAR[d.getMonth()]+" "+d.getFullYear()+" · "+isoWeek(d)+". hafta"+(rel?" · "+rel:"");
-  renderHours(k,data);renderKrono(k,data);renderSoru(k,data);renderDeneme(k,data);renderRapor(d,data);
+  renderHours(k,data);renderKrono(k,data);renderSoru(k,data);renderCalisma(k,data);renderDeneme(k,data);renderRapor(d,data);
   const pe=$("pEv");pe.textContent="";const pev=ozel(d);if(pev.length)pe.append(evChips(pev));
   const ae=document.activeElement;
   if(keepLists&&ae&&ae.classList&&ae.classList.contains("txt"))return; // yazarken listeyi yeniden çizme
@@ -886,7 +892,7 @@ $("hours").addEventListener("keydown",e=>{const b=e.target.closest(".hr");if(b&&
 $("hrNight").onclick=()=>{showNight=!showNight;renderHours(key(sel),get(key(sel)))};
 /* ---------- kronometre / soru / deneme / rapor ---------- */
 let showHours=false;
-const odakta=box=>{const a=document.activeElement;return !!box.dataset.spin||(a&&a.tagName==="INPUT"&&box.contains(a))};
+const odakta=box=>{const a=document.activeElement;return !!box.dataset.spin||(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA")&&box.contains(a))};
 let spinDur=null;window.addEventListener("pointerup",()=>{if(spinDur)spinDur()});window.addEventListener("blur",()=>{if(spinDur)spinDur()});
 function durInput(val,label,onSet){const w=mk("div","dsure");w.append(mk("span","dl","Süre"));
   const h=mk("input"),m=mk("input"),bt=[];
@@ -965,6 +971,22 @@ function renderSoru(k,data){
 }
 $("soruAdd").onclick=()=>{const k=key(sel),id=uid();mutate(k,d=>{(d.soru=d.soru||[]).push({id,ad:"",satir:[{id:uid()}]})},300);
   setTimeout(()=>{const i=$("soruBox").querySelector('[data-id="'+id+'"] .bad');if(i)i.focus()},30)};
+function renderCalisma(k,data){
+  const box=$("calBox"),list=data.calisma||[];
+  const ts=list.reduce((a,c)=>a+(c.sure||0),0);$("calCnt").textContent=ts?fmtS(ts):"";
+  if(odakta(box))return;
+  box.textContent="";
+  const up=(id,fn,delay)=>mutate(k,d=>{const c=(d.calisma||[]).find(x=>x.id===id);if(c)fn(c)},delay==null?600:delay);
+  list.forEach(c=>{const el=mk("div","blk cal");el.dataset.id=c.id;
+    const h=mk("div","blk-h"),ad=mk("textarea","bad calt");ad.rows=1;ad.placeholder="Ne çalıştın?";ad.value=c.ad||"";ad.setAttribute("aria-label","Çalışılan konu");
+    const grow=()=>{ad.style.height="auto";ad.style.height=ad.scrollHeight+"px"};
+    ad.oninput=()=>{ad.value=ad.value.replace(/\n/g," ");grow();up(c.id,x=>{x.ad=ad.value})};
+    ad.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();ad.blur()}});requestAnimationFrame(grow);
+    h.append(ad,delBtn(()=>{if((c.ad||"").trim()&&!confirm("“"+c.ad.trim()+"” silinsin mi?"))return;mutate(k,d=>{d.calisma=(d.calisma||[]).filter(x=>x.id!==c.id)})}));
+    el.append(h,durInput(c.sure,"Çalışma süresi",v=>up(c.id,x=>{if(v)x.sure=v;else delete x.sure})));box.append(el)});
+}
+$("calAdd").onclick=()=>{const k=key(sel),id=uid();mutate(k,d=>{(d.calisma=d.calisma||[]).push({id,ad:""})},300);
+  setTimeout(()=>{const i=$("calBox").querySelector('[data-id="'+id+'"] .bad');if(i)i.focus()},30)};
 function renderDeneme(k,data){
   const box=$("denBox"),list=data.deneme||[];
   $("denCnt").textContent=list.length?list.length+" deneme":"";
@@ -994,6 +1016,8 @@ function raporMetni(d,data){
     if(rs.length===1&&!(rs[0].konu||"").trim()){L.push(ad+": "+ybd(rs[0])+su);return}
     L.push(ad+" toplam çözülen soru: "+soruOzet(b).n+su);
     rs.forEach(r=>L.push(((r.konu||"").trim()||"–")+": "+ybd(r)))});
+  const cl=(data.calisma||[]).filter(c=>(c.ad||"").trim()||c.sure);
+  if(cl.length){ilk=false;cl.forEach(c=>L.push(((c.ad||"").trim()||"Konu çalışması")+(c.sure?" ("+fmtS(c.sure)+")":"")))}
   const dn=(data.deneme||[]).filter(t=>satirTop(t)||(t.ad||"").trim());
   if(dn.length){ayir();dn.forEach((t,i)=>L.push(((t.ad||"").trim()||"Deneme "+(i+1))+": "+ybd(t)+" · Net "+fmtNet(netOf(t))+(t.sure?" ("+fmtS(t.sure)+")":"")))}
   if((data.note||"").trim()){ayir();L.push(data.note.trim())}

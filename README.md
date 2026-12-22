@@ -27,8 +27,9 @@ Spiralli masa takvimi görünümünde, tek dosyalık bir günlük ajanda. Her g�
 - **Kronometre:** günün toplam çalışma süresi; yazarak ya da oklarla (saat 1, dakika 5 adım, basılı tutunca hızlı) ayarlanır; ay ve hafta görünümünde de görünür. İstenirse saat saat işaretleme kutucukları da açılır.
 - **Günün sözü:** ayın başlığının altında her gün için önceden belirlenmiş kısa bir motivasyon sözü (Aralık ve Ocak için gün gün liste).
 - **Soru çözümü:** bölümler (örn. Patoloji SST) ve altında konu konu yanlış / boş / doğru sayıları; her bölümün süresi ayrıca yazılır (oklarla da), toplamlar kendiliğinden hesaplanır.
+- **Konu çalışması:** ne çalışıldığı (örn. "Karbonhidrat bitti, 31. sayfadayım") ve süresi; rapora tek satır olarak eklenir.
 - **Denemeler:** alt alta deneme eklenir; yanlış / boş / doğru girilince net hesaplanır (4 yanlış 1 doğruyu götürür).
-- **Gün sonu raporu:** kronometre, sorular, denemeler ve günün notu mesaja hazır metin olarak toplanır; tek dokunuşla kopyala ya da paylaş.
+- **Gün sonu raporu:** kronometre, sorular, konu çalışmaları, denemeler ve günün notu mesaja hazır metin olarak toplanır; tek dokunuşla kopyala ya da paylaş.
 - **Ertele:** yapılmayan bir işi (ya da tek dokunuşla kalan hepsini) yarına aktarma; iş bugün "yarına ertelendi" diye soluk görünür, yapıldı sayılmaz, **Geri al** ile vazgeçilir. **Yarın devam** ile bir işi bugün yapıldı sayıp yarının planına da ekleme; günün notu.
 - **Ay sayfasına serbest not:** başlığın altına klavyeyle yazılan ay notu, ve **Kalem** moduyla takvimin üstüne ya da alttaki serbest alana elle yazma (bu alana klavyeyle de yazılabilir) (tablette kalemle, telefonda parmakla). Her ay kendi sayfası gibi: aya geçince yazılar o ayda kalır, dönünce geri gelir.
 - **Özel günler:** resmî tatiller, Ramazan ve Kurban Bayramı, kandiller, Ramazan başlangıcı, Kadir Gecesi, Anneler Günü vb. Dinî günler tarayıcının hicri takviminden (Umm al-Qura) hesaplanır; 2026–2027 Diyanet takvimiyle karşılaştırıldı.

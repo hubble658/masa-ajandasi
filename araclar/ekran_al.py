@@ -41,7 +41,8 @@ ORNEK = {
     "2026-11-28": gun([("Yürüyüş", True)], ["Film izledim"]),
     "2026-11-29": gun([("Haftalık plan", True), ("Ders çalış", True), ("Çamaşır", False), ("Kitap 20 sayfa", False)],
                       ["Annemi aradım"], "Sakin bir pazar. Yarın erken başla.",
-                      krono=560, soru=SORU, deneme=DENEME),
+                      krono=560, soru=SORU, deneme=DENEME,
+                      calisma=[{"id": "c1", "ad": "Karbonhidrat metabolizması bitti, 31. sayfadayım", "sure": 305}]),
     "2026-11-30": gun([("Proje teslimi", False), ("Spor", False)]),
     "2026-12-01": gun([("Yeni ay planı", False)]),
 }
