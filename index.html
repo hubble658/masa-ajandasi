@@ -204,7 +204,7 @@ body.noscroll{overflow:hidden}
 .cell .hstrip i{border-radius:1px;background:var(--grid);opacity:.6}
 .cell .hstrip i.on{background:var(--navy);opacity:1}
 .cell.hasstrip{padding-bottom:12px}
-@media (max-width:620px){.cell .hrs{display:none}.cell .hstrip{left:2px;right:2px;bottom:3px;height:3px;gap:.5px}.cell.today .n{font-size:13px;padding:2px 4px;right:2px;top:2px}}
+@media (max-width:620px){.cell .hrs{position:static;order:9;margin-top:auto;align-self:flex-start;font-size:8.5px;padding:1px 3px;border-radius:2px;letter-spacing:-.02em}.cell .hstrip{left:2px;right:2px;bottom:3px;height:3px;gap:.5px}.cell.today .n{font-size:13px;padding:2px 4px;right:2px;top:2px}}
 .item.ert .et{flex:1;min-width:0;color:var(--muted);font-style:italic;padding:10px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chk.ec{border-style:dashed;color:var(--muted);font-weight:600}
 .tag.ert{color:var(--muted);border-color:var(--grid)}
@@ -392,7 +392,7 @@ textarea{width:100%;min-height:120px;resize:vertical;border:0;color:inherit;font
       <div class="sec-h"><h2>Yapabildiklerim</h2><span class="cnt" id="didCnt"></span></div>
       <ul class="list" id="didList"></ul>
       <form class="add" id="didForm"><span class="bullet">✓</span>
-        <input id="didInput" placeholder="Plansız ama yaptığın bir şey…" autocomplete="off" enterkeyhint="done">
+        <input id="didInput" placeholder="Yaptığın bir şey…" autocomplete="off" enterkeyhint="done">
         <button type="submit" aria-label="Yapılanlara ekle">+</button></form>
 
       <div class="sec-h"><h2>Günün notu</h2></div>
@@ -434,7 +434,7 @@ const aktif=pl=>pl.filter(p=>!p.ertelendi);
 const blank=()=>({plan:[],did:[],note:"",saat:[]});
 const get=k=>days[k]||blank();
 const sayi=v=>{const n=parseInt(String(v==null?"":v).replace(/\D/g,""),10);return Number.isFinite(n)?n:null};
-const fmtS=m=>{if(!m)return"";const h=Math.floor(m/60),dk=m%60;return h?(dk?h+"'"+dk+'"':h+"'"):dk+'"'};
+const fmtS=m=>{if(!m)return"";const h=Math.floor(m/60),dk=m%60;return h?(dk?h+"'"+pad(dk)+'"':h+"'"):dk+'"'};
 const satirTop=r=>(r.y||0)+(r.b||0)+(r.d||0);
 const netOf=r=>(r.d||0)-(r.y||0)/4;
 const fmtNet=n=>(Math.round(n*100)/100).toLocaleString("tr-TR",{maximumFractionDigits:2});
@@ -536,7 +536,7 @@ function renderMonth(){
       if(data){
         if(inM){pAll+=aktif(data.plan).length;pDone+=aktif(data.plan).filter(p=>p.done).length}
         const lines=[...data.plan.map(p=>({t:(p.ertelendi?"→ ":"")+p.text,c:p.ertelendi?"e":p.done?"d":""})),...data.did.filter(x=>!x.from).map(x=>({t:(narrowCell()?"":"✓ ")+x.text,c:"x"}))];
-        const max=evs.length?2:3;lines.slice(0,max).forEach(l=>c.append(mk("span","ln"+(l.c?" "+l.c:""),l.t)));
+        const max=(evs.length?2:3)-(narrowCell()&&(data.krono||(data.saat&&data.saat.length))?1:0);lines.slice(0,max).forEach(l=>c.append(mk("span","ln"+(l.c?" "+l.c:""),l.t)));
         if(lines.length>max)c.append(mk("span","ln more","+"+(lines.length-max)+" daha"));
         const pips=mk("span","pips");
         data.plan.slice(0,6).forEach(p=>pips.append(mk("i",p.done?"d":"")));
@@ -817,7 +817,6 @@ function renderPanel(keepLists){
     else{if(!p.done){const eb=mk("button","cont","→ Ertele");eb.type="button";eb.title="Yapmadım: yarına ertele (bugün yapıldı sayılmaz)";eb.setAttribute("aria-label","Ertele: yapılmadı, yarının planına taşı");eb.onclick=()=>ertele(k,p.id);li.append(eb)}
       const cb=mk("button","cont","↪");cb.append(mk("span","cl"," Yarın devam"));cb.type="button";cb.title="Bugün yapıldı say, yarının planına da ekle";cb.setAttribute("aria-label","Yarın devam et: bugün yapıldı say ve yarına da ekle");cb.onclick=()=>devamEt(k,p.id);li.append(cb)}
     li.append(delBtn(()=>mutate(k,dd=>{dd.plan=dd.plan.filter(q=>q.id!==p.id);dd.did=dd.did.filter(q=>q.from!==p.id)})));pl.append(li)});
-  if(!data.plan.length)pl.append(mk("li","empty","Bu güne henüz plan yazılmadı."));
   const total=aktif(data.plan).length,done=aktif(data.plan).filter(p=>p.done).length,left=total-done;
   $("planCnt").textContent=total?done+"/"+total:"";
   $("carryBtn").hidden=!left;$("carryBtn").textContent="Kalan "+left+" işi yarına ertele →";
@@ -828,7 +827,6 @@ function renderPanel(keepLists){
     if(x.from)li.append(mk("span","tag"+(x.devam?" dev":""),x.devam?"yarın devam":"plandan"));
     li.append(delBtn(()=>mutate(k,dd=>{dd.did=dd.did.filter(q=>q.id!==x.id);if(x.from){const p=dd.plan.find(q=>q.id===x.from);if(p)p.done=false}})));
     dl.append(li)});
-  if(!data.did.length)dl.append(mk("li","empty","Plandakileri işaretledikçe burada birikir; plansız yaptıklarını da ekleyebilirsin."));
   $("didCnt").textContent=data.did.length?data.did.length+" iş":"";
   const n=$("note");if(document.activeElement!==n)n.value=data.note;
 }
@@ -864,7 +862,7 @@ function renderKrono(k,data){
   const s=$("krS"),dk=$("krD"),m=data.krono||0;
   if(document.activeElement!==s&&document.activeElement!==dk){s.value=m?Math.floor(m/60)||"":"";dk.value=m?m%60||"":""}
   const bt=(data.soru||[]).reduce((a,b)=>a+(b.sure||0),0)+(data.deneme||[]).reduce((a,b)=>a+(b.sure||0),0);
-  $("krHint").textContent=bt?"bölümler "+fmtS(bt):"";
+  $("krHint").textContent="";
   const has=(data.saat||[]).length>0,open=showHours||has;$("hourWrap").hidden=!open;
   const t=$("hrToggle");t.hidden=has;t.textContent=open?"Saatleri gizle":"Saat saat işaretle";
 }
@@ -872,7 +870,7 @@ function setKrono(){const v=(sayi($("krS").value)||0)*60+(sayi($("krD").value)||
 $("krS").addEventListener("input",setKrono);$("krD").addEventListener("input",setKrono);
 $("hrToggle").onclick=()=>{showHours=!showHours;renderKrono(key(sel),get(key(sel)))};
 function soruOzet(b){const rs=b.satir||[];return{n:rs.reduce((a,r)=>a+satirTop(r),0),y:rs.reduce((a,r)=>a+(r.y||0),0),b:rs.reduce((a,r)=>a+(r.b||0),0),d:rs.reduce((a,r)=>a+(r.d||0),0)}}
-function soruFoot(b){const o=soruOzet(b);return o.n?"Toplam <b>"+o.n+"</b> soru · "+o.y+"y "+o.b+"b "+o.d+"d":"Konu yazıp yanlış / boş / doğru sayılarını gir"}
+function soruFoot(b){const o=soruOzet(b);return o.n?"Toplam <b>"+o.n+"</b> soru · "+o.y+"y "+o.b+"b "+o.d+"d":""}
 function renderSoru(k,data){
   const box=$("soruBox"),list=data.soru||[];
   const tot=soruTop(data);$("soruCnt").textContent=tot?tot+" soru":"";
@@ -882,7 +880,7 @@ function renderSoru(k,data){
   box.textContent="";
   const up=(bid,fn,delay)=>mutate(k,d=>{const b=(d.soru||[]).find(x=>x.id===bid);if(b)fn(b)},delay==null?600:delay);
   list.forEach(b=>{const el=mk("div","blk");el.dataset.id=b.id;
-    const h=mk("div","blk-h"),ad=mk("input","bad");ad.placeholder="Bölüm (örn. Patoloji SST)";ad.value=b.ad||"";ad.setAttribute("aria-label","Bölüm adı");
+    const h=mk("div","blk-h"),ad=mk("input","bad");ad.placeholder="Bölüm adı";ad.value=b.ad||"";ad.setAttribute("aria-label","Bölüm adı");
     ad.oninput=()=>up(b.id,x=>{x.ad=ad.value});
     h.append(ad,durInput(b.sure,"Bölüm süresi",v=>up(b.id,x=>{if(v)x.sure=v;else delete x.sure})),
       delBtn(()=>{if((soruOzet(b).n||b.ad)&&!confirm("“"+(b.ad||"Bölüm")+"” silinsin mi?"))return;mutate(k,d=>{d.soru=(d.soru||[]).filter(x=>x.id!==b.id)})}));
@@ -899,7 +897,6 @@ function renderSoru(k,data){
     const ak=mk("button","addk","+ Konu");ak.type="button";ak.onclick=()=>{const nid=uid();up(b.id,x=>{(x.satir=x.satir||[]).push({id:nid})},300);
       setTimeout(()=>{const i=box.querySelector('[data-r="'+nid+'"] .konu');if(i)i.focus()},30)};
     f.append(fs,ak);el.append(f);box.append(el)});
-  if(!list.length)box.append(mk("div","empty","Bölüm ekle (örn. Patoloji SST), altına konuları yaz: yanlış, boş, doğru."));
 }
 $("soruAdd").onclick=()=>{const k=key(sel),id=uid();mutate(k,d=>{(d.soru=d.soru||[]).push({id,ad:"",satir:[{id:uid()}]})},300);
   setTimeout(()=>{const i=$("soruBox").querySelector('[data-id="'+id+'"] .bad');if(i)i.focus()},30)};
@@ -920,7 +917,6 @@ function renderDeneme(k,data){
     [["y","yanlış"],["b","boş"],["d","doğru"]].forEach(([f,l])=>row.append(numInput(t[f],l,v=>up(t.id,x=>{if(v==null)delete x[f];else x[f]=v}))));
     row.append(mk("span","net",satirTop(t)?fmtNet(netOf(t)):"–"));
     el.append(h,c,row);box.append(el)});
-  if(!list.length)box.append(mk("div","empty","Yanlış, boş, doğru sayısını gir; net kendiliğinden hesaplanır (4 yanlış 1 doğruyu götürür)."));
 }
 $("denAdd").onclick=()=>{const k=key(sel),id=uid();mutate(k,d=>{(d.deneme=d.deneme||[]).push({id,ad:""})},300);
   setTimeout(()=>{const i=$("denBox").querySelector('[data-id="'+id+'"] .bad');if(i)i.focus()},30)};
