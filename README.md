@@ -24,7 +24,7 @@ Spiralli masa takvimi görünümünde, tek dosyalık bir günlük ajanda. Her g�
 
 - **Ay / Hafta / Gün / Yıl** görünümleri. Ay kutularında maddelerin başı küçük yazıyla görünür.
 - Plan maddesi işaretlenince "plandan" etiketiyle Yapabildiklerim'e geçer; plansız işler de eklenebilir.
-- **Kronometre:** günün toplam çalışma süresi (saat + dakika); ay ve hafta görünümünde de görünür. İstenirse saat saat işaretleme kutucukları da açılır.
+- **Kronometre:** günün toplam çalışma süresi; yazarak ya da ▲▼ oklarla (saat 1, dakika 5 adım, basılı tutunca hızlı) ayarlanır; ay ve hafta görünümünde de görünür. İstenirse saat saat işaretleme kutucukları da açılır.
 - **Soru çözümü:** bölümler (örn. Patoloji SST) ve altında konu konu yanlış / boş / doğru sayıları; her bölümün süresi ayrıca yazılır, toplamlar kendiliğinden hesaplanır.
 - **Denemeler:** alt alta deneme eklenir; yanlış / boş / doğru girilince net hesaplanır (4 yanlış 1 doğruyu götürür).
 - **Gün sonu raporu:** kronometre, sorular, denemeler ve günün notu mesaja hazır metin olarak toplanır; tek dokunuşla kopyala ya da paylaş.

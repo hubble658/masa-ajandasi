@@ -276,7 +276,15 @@ textarea{width:100%;min-height:120px;resize:vertical;border:0;color:inherit;font
 .dayv .meter{width:min(260px,80%);height:6px;border-radius:3px;background:var(--grid);overflow:hidden;margin-top:6px}
 .dayv .meter i{display:block;height:100%;background:var(--ok)}
 
-.krono{display:flex;gap:14px;padding:6px 0 2px}
+.krono{display:flex;align-items:center;gap:8px;padding:6px 0 2px}
+.krono .kl{color:var(--muted);font-size:13px;margin-right:10px}
+.spin{display:flex;flex-direction:column;align-items:center;gap:3px}
+.spin input{width:64px;height:46px;border:1.5px solid var(--grid);border-radius:9px;background:var(--paper);color:var(--ink);font:inherit;font-size:24px;font-weight:600;text-align:center;padding:0;font-variant-numeric:tabular-nums}
+.spin input:focus{border-color:var(--navy);outline:none;box-shadow:0 0 0 2px var(--sel)}
+.spin input::placeholder{color:var(--muted);opacity:.45;font-weight:500}
+.st{width:64px;height:30px;border-radius:8px;color:var(--navy);font-size:13px;line-height:1;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.st:hover{background:var(--sel)}.st:active{background:var(--sel);transform:scale(.96)}
+.st:disabled{opacity:.25}
 .dur{display:inline-flex;align-items:baseline;gap:3px;color:var(--muted);font-size:12px;white-space:nowrap}
 .dur input,.num{width:40px;border:0;border-bottom:1.5px solid var(--grid);background:transparent;color:var(--ink);font:inherit;font-size:16px;font-weight:600;text-align:center;padding:6px 0;font-variant-numeric:tabular-nums;border-radius:0}
 .dur input,.num{border:1.5px solid var(--grid);border-radius:7px;background:var(--paper);height:34px;padding:0}
@@ -381,7 +389,10 @@ textarea{width:100%;min-height:120px;resize:vertical;border:0;color:inherit;font
         <button type="submit" aria-label="Plana ekle">+</button></form>
 
       <div class="sec-h"><h2>Kronometre</h2><span class="cnt" id="krHint"></span><button class="act" id="hrToggle" type="button"></button></div>
-      <div class="krono"><label class="dur"><input id="krS" inputmode="numeric" maxlength="2" placeholder="0" aria-label="Kronometre saat"><span>sa</span></label><label class="dur"><input id="krD" inputmode="numeric" maxlength="2" placeholder="0" aria-label="Kronometre dakika"><span>dk</span></label></div>
+      <div class="krono">
+        <div class="spin"><button type="button" class="st" data-f="s" data-d="1" aria-label="Saati artır">▲</button><input id="krS" inputmode="numeric" maxlength="2" placeholder="0" aria-label="Kronometre saat"><button type="button" class="st" data-f="s" data-d="-1" aria-label="Saati azalt">▼</button></div><span class="kl">sa</span>
+        <div class="spin"><button type="button" class="st" data-f="d" data-d="1" aria-label="Dakikayı 5 artır">▲</button><input id="krD" inputmode="numeric" maxlength="2" placeholder="0" aria-label="Kronometre dakika"><button type="button" class="st" data-f="d" data-d="-1" aria-label="Dakikayı 5 azalt">▼</button></div><span class="kl">dk</span>
+      </div>
       <div id="hourWrap" hidden>
         <div class="hours" id="hours" role="group" aria-label="Çalıştığın saatler"></div>
         <div class="hrfoot"><span class="cnt" id="hrCnt"></span><button class="act" id="hrNight" type="button"></button></div>
@@ -866,12 +877,27 @@ function numInput(val,label,onSet){const i=mk("input","num");i.inputMode="numeri
 function renderKrono(k,data){
   const s=$("krS"),dk=$("krD"),m=data.krono||0;
   if(document.activeElement!==s&&document.activeElement!==dk){s.value=m?Math.floor(m/60)||"":"";dk.value=m?m%60||"":""}
+  document.querySelectorAll('.krono .st[data-d="-1"]').forEach(b=>{b.disabled=b.dataset.f==="s"?m<60:!m});document.querySelectorAll('.krono .st[data-d="1"]').forEach(b=>{b.disabled=m>=KR_MAX});
   const bt=(data.soru||[]).reduce((a,b)=>a+(b.sure||0),0)+(data.deneme||[]).reduce((a,b)=>a+(b.sure||0),0);
   $("krHint").textContent="";
   const has=(data.saat||[]).length>0,open=showHours||has;$("hourWrap").hidden=!open;
   const t=$("hrToggle");t.hidden=has;t.textContent=open?"Saatleri gizle":"Saat saat işaretle";
 }
-function setKrono(){const v=(sayi($("krS").value)||0)*60+(sayi($("krD").value)||0);mutate(key(sel),d=>{if(v)d.krono=v;else delete d.krono},700)}
+const KR_MAX=24*60;
+function setKrono(){let h=Math.min(sayi($("krS").value)||0,24),m=Math.min(sayi($("krD").value)||0,59);
+  if(sayi($("krD").value)>59)$("krD").value=59;if(sayi($("krS").value)>24)$("krS").value=24;
+  const v=Math.min(h*60+m,KR_MAX);mutate(key(sel),d=>{if(v)d.krono=v;else delete d.krono},700)}
+function krStep(f,dir){const k=key(sel);let t=get(k).krono||0;
+  if(f==="s"){if(dir<0&&t<60){krDur();return}t+=60*dir}else t=dir>0?Math.floor(t/5)*5+5:Math.ceil(t/5)*5-5;
+  t=Math.max(0,Math.min(KR_MAX,t));if(t===(get(k).krono||0)){krDur();return}
+  if(document.activeElement&&document.activeElement.closest(".krono"))document.activeElement.blur();
+  mutate(k,d=>{if(t)d.krono=t;else delete d.krono},700)}
+let krTek=null;
+const krDur=()=>{clearTimeout(krTek&&krTek.t);clearInterval(krTek&&krTek.i);krTek=null};
+document.querySelectorAll(".krono .st").forEach(b=>{const f=b.dataset.f,dir=+b.dataset.d;
+  b.addEventListener("pointerdown",e=>{e.preventDefault();krDur();krStep(f,dir);krTek={t:setTimeout(()=>{krTek.i=setInterval(()=>krStep(f,dir),110)},420)}});
+  ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,krDur));window.addEventListener("pointerup",krDur);window.addEventListener("blur",krDur);
+  b.addEventListener("click",e=>{if(e.detail===0)krStep(f,dir)})});
 $("krS").addEventListener("input",setKrono);$("krD").addEventListener("input",setKrono);
 $("hrToggle").onclick=()=>{showHours=!showHours;renderKrono(key(sel),get(key(sel)))};
 function soruOzet(b){const rs=b.satir||[];return{n:rs.reduce((a,r)=>a+satirTop(r),0),y:rs.reduce((a,r)=>a+(r.y||0),0),b:rs.reduce((a,r)=>a+(r.b||0),0),d:rs.reduce((a,r)=>a+(r.d||0),0)}}
